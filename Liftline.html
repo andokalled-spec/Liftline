@@ -541,6 +541,7 @@ dialog h3{margin-top:22px}
   <p>Open this page directly in Chrome on Android, Windows or Mac. Turn on Bluetooth, close any other trainer app and select <b>Connect</b>. Choose your own Trainer+ nearby. Connecting reads its status without starting a set.</p>
   <p>Select <b>Connected</b> to check the firmware, mode support or disconnect. If no device appears, check nearby device permissions and move closer.</p>
   <h3>Regular · 0x4F</h3>
+  <p>During a Regular set, Liftline displays and logs <b>danger = 1</b> without stopping for that value alone. Its meaning is unverified. Higher values and separate deload flags still request a stop.</p>
   <p>Lift sets resistance on the way up. Lower sets it on the way down. Tap a load to type tenths of a kilogram, or use the half-kilogram buttons. Set the working rep count after three range calibration reps.</p>
   <p>Change per rep adds or removes kg on each working rep. The band setting adds a linear resistance term as the cable extends. Its percentage is based on the lift setting. The resulting force depends on the trainer and cable travel.</p>
   <p id="limitNote">For Regular, the site limits settings to 4–20 kg per cable or a lower limit reported by the trainer. This is a software limit and does not guarantee actual cable force.</p>
@@ -1018,11 +1019,17 @@ class Rig {
     if(l.data&&!fresh&&this.run)this.stop('Trainer readings were interrupted.',
       t-l.fresh>=FRESH?'cable_gap':'cable_timestamp_reversed');
     l.valid=!!fresh;l.fresh=t;l.data=a;
-    l.sensorError=a.danger||(a.flags&0x8040)?'Trainer safety signal. Check the cables and trainer.':'';
-    if([a.left,a.right].some(x=>!within(x.f,-2,(l.caps.info.force??MAX)+5)))l.sensorError='Unexpected force reading.';
+    // Only the standalone value 1 during a Regular set is advisory. Keep the
+    // raw sample intact and evaluate force and deload flags independently.
+    const r=this.run;
+    const advisory=r?.sent&&r.settings.mode==='regular'&&a.danger===1;
+    const signalStop=!!(a.flags&0x8040)||(a.danger!==0&&!advisory);
+    const forceError=[a.left,a.right].some(x=>!within(x.f,-2,(l.caps.info.force??MAX)+5));
+    l.sensorError=forceError?'Unexpected force reading.':signalStop?'Trainer safety signal. Check the cables and trainer.':'';
+    if(advisory&&!l.sensorError)r.dangerOneAt=t;
     const settled=!l.sensorError&&[a.left,a.right].every(x=>Math.abs(x.v)<5&&Math.abs(x.f)<=2.5);
     l.stable=settled?(fresh?l.stable+1:1):0;
-    if(this.run&&l.sensorError)this.stop(l.sensorError,signalName(a)?'trainer_safety_signal':'force_out_of_range','trainer');
+    if(r&&l.sensorError)this.stop(l.sensorError,forceError?'force_out_of_range':'trainer_safety_signal','trainer');
   }
   onMode(l,m,polled=false,raw){
     const r=this.run;
@@ -1535,6 +1542,9 @@ function render(){
       else if(reg){
         stage=r.rom<3?'Calibrating':'In progress';
         hint=(r.rom<3?'Calibration '+r.rom+' / 3 · ':'')+kg(s.lift)+' lift · '+kg(s.lower)+' lower';
+        if(r.dangerOneAt!==undefined&&now()-r.dangerOneAt<3000){
+          hint='Trainer reported danger = 1. Check the trainer.';warn=true;
+        }
       }else{stage='Rowing';hint='Erg · '+s.minutes+' min row'}
     }else{
       stage=missing?'Unavailable':last?'Last session':obstacle?'Check setup':'Ready';
