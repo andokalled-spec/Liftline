@@ -266,7 +266,7 @@ dialog h3{margin-top:22px}
  .statLabel .icon{display:none}
 }
 @media(max-height:560px) and (max-width:840px){
- .running .trainer .machine,.running .section,.running .hint{display:none}
+ .running .trainer .machine,.running .section,.running .hint:not(.warn){display:none}
  .running .session{padding-top:8px}
  .running .stats{margin-top:10px}
 }
@@ -481,7 +481,7 @@ dialog h3{margin-top:22px}
     <div class="actions" id="actions">
       <p id="notice" class="notice" role="status" hidden></p>
       <button class="primary" id="action"><svg class="icon" aria-hidden="true"><use id="actionIcon" href="#bluetooth"/></svg><span id="actionLabel">Connect trainer</span></button>
-      <p id="hint" class="hint">Close the Vitruvian app before connecting.</p>
+      <p id="hint" class="hint" role="status">Close the Vitruvian app before connecting.</p>
       <button id="again" class="textbtn" hidden>Send stop again</button>
       <div class="between logRow" id="logRow" hidden>
         <span class="flex"><svg class="icon" aria-hidden="true"><use href="#count"/></svg><span id="logStatus" role="status"></span></span>
@@ -541,7 +541,6 @@ dialog h3{margin-top:22px}
   <p>Open this page directly in Chrome on Android, Windows or Mac. Turn on Bluetooth, close any other trainer app and select <b>Connect</b>. Choose your own Trainer+ nearby. Connecting reads its status without starting a set.</p>
   <p>Select <b>Connected</b> to check the firmware, mode support or disconnect. If no device appears, check nearby device permissions and move closer.</p>
   <h3>Regular · 0x4F</h3>
-  <p>During a Regular set, Liftline displays and logs <b>danger = 1</b> without stopping for that value alone. Its meaning is unverified. Higher values and separate deload flags still request a stop.</p>
   <p>Lift sets resistance on the way up. Lower sets it on the way down. Tap a load to type tenths of a kilogram, or use the half-kilogram buttons. Set the working rep count after three range calibration reps.</p>
   <p>Change per rep adds or removes kg on each working rep. The band setting adds a linear resistance term as the cable extends. Its percentage is based on the lift setting. The resulting force depends on the trainer and cable travel.</p>
   <p id="limitNote">For Regular, the site limits settings to 4–20 kg per cable or a lower limit reported by the trainer. This is a software limit and does not guarantee actual cable force.</p>
@@ -551,6 +550,7 @@ dialog h3{margin-top:22px}
   <p>Both modes log automatically. If the trainer unloads early, you can tap <b>Mark issue</b> to record the time. This button only adds a timestamp. Use <b>Stop</b> to end the session.</p>
   <p>After the set, choose <b>View log</b> to see why Liftline requested a stop. The latest five logs stay in this browser when local storage is available. Download or copy a log to share it. Logs include settings, firmware, recent cable readings and Bluetooth events.</p>
   <h3>Stopping</h3>
+  <p>In both Regular and Erg, Liftline displays and logs nonzero <b>danger</b> readings without stopping the session for that field alone. Their meaning is unverified. Check the trainer if a warning appears. Separate deload flags still trigger a stop request.</p>
   <p>Read your trainer’s safety instructions first. Know how to stop it independently. Keep the controls within reach and stay on this page. A background tab, sleeping device or dropped link can prevent a stop.</p>
   <p>Tap <b>Stop</b> or press Escape. The site also requests a stop at the rep or time target and if it detects a fault or stale readings. Always verify that both cables are unloaded before leaving the machine.</p>
   <button class="secondary close">Close</button>
@@ -566,7 +566,7 @@ dialog h3{margin-top:22px}
   <div class="between section"><h2 id="reviewTitle">Review set</h2><button class="circle close" aria-label="Cancel"><svg class="icon" aria-hidden="true"><use href="#xmark"/></svg></button></div>
   <dl id="summary"></dl>
   <p id="instructions"></p>
-  <p class="warn">Experimental control. Actual force can differ from the settings. A lost connection may prevent stopping.</p>
+  <p class="warn">Experimental control. Danger readings alone won’t stop this session. Actual force can differ from the settings. A lost connection may prevent stopping.</p>
   <label class="check"><input type="checkbox" id="confirm"><span>I’ve checked the setup and know how to stop the trainer without this page.</span></label>
   <p class="warn" id="reviewErr" role="status" hidden></p>
   <button class="primary" id="start" disabled>Start set</button>
@@ -1019,15 +1019,14 @@ class Rig {
     if(l.data&&!fresh&&this.run)this.stop('Trainer readings were interrupted.',
       t-l.fresh>=FRESH?'cable_gap':'cable_timestamp_reversed');
     l.valid=!!fresh;l.fresh=t;l.data=a;
-    // Only the standalone value 1 during a Regular set is advisory. Keep the
-    // raw sample intact and evaluate force and deload flags independently.
+    // The danger byte is telemetry. Deload bits are in a separate status word.
     const r=this.run;
-    const advisory=r?.sent&&r.settings.mode==='regular'&&a.danger===1;
-    const signalStop=!!(a.flags&0x8040)||(a.danger!==0&&!advisory);
+    const deload=!!(a.flags&0x8040);
     const forceError=[a.left,a.right].some(x=>!within(x.f,-2,(l.caps.info.force??MAX)+5));
-    l.sensorError=forceError?'Unexpected force reading.':signalStop?'Trainer safety signal. Check the cables and trainer.':'';
-    if(advisory&&!l.sensorError)r.dangerOneAt=t;
-    const settled=!l.sensorError&&[a.left,a.right].every(x=>Math.abs(x.v)<5&&Math.abs(x.f)<=2.5);
+    l.sensorError=forceError?'Unexpected force reading.':deload?'Trainer reported a deload signal. Check the trainer.':'';
+    if(r&&a.danger)r.lastDanger={value:a.danger,at:t};
+    // Preserve the unloaded, clear readings required before a new start.
+    const settled=!a.danger&&!l.sensorError&&[a.left,a.right].every(x=>Math.abs(x.v)<5&&Math.abs(x.f)<=2.5);
     l.stable=settled?(fresh?l.stable+1:1):0;
     if(r&&l.sensorError)this.stop(l.sensorError,forceError?'force_out_of_range':'trainer_safety_signal','trainer');
   }
@@ -1085,6 +1084,7 @@ class Rig {
     if(!l||this.phase!=='ready')return 'Connect the trainer first.';
     if(this.atRisk)return riskText;
     return compatibility(s.mode,l.caps)||settingsError(s,limit(l.caps.info))||this.health()||
+      (l.data?.danger?'Trainer reports danger = '+l.data.danger+'. Check the trainer before starting.':'')||
       (l.stable<3?'Hold both cables still and unloaded.':'')||(document.hidden?'Keep Liftline visible.':'');
   }
   async start(settings){
@@ -1237,7 +1237,11 @@ function causeText(d){
     case 'rep_out_of_range':return 'The trainer reported more reps than the target. Check the final counter update in the timeline.';
     case 'rep_sync_timeout':return 'No matching counter within 12 seconds. '+(x?'Last update showed '+x.rom+'/'+x.romTotal+' calibration and '+x.count+'/'+x.total+' working reps.':'No complete rep update arrived.');
     case 'target_reached':return 'The trainer reported '+t.reps?.working+' of '+d.settings.reps+' working reps. Liftline used this count to request Stop.';
-    case 'trainer_safety_signal':return 'The trainer reported '+(t.lastCable?signalName(t.lastCable):'a safety signal')+'. Liftline requested Stop.';
+    case 'trainer_safety_signal':{
+      const cable=t.lastCable;
+      const reason=cable?.flags&0x8040?signalName({flags:cable.flags}):cable?signalName(cable):'a safety signal';
+      return 'The trainer reported '+reason+'. Liftline requested Stop.';
+    }
     case 'trainer_fault':return 'The trainer reported fault codes '+(t.diagnostics?.faults?.join(', ')||'unavailable')+'.';
     case 'force_out_of_range':return 'A cable force reading was outside the expected range.';
     case 'stale_cables':case 'cable_gap':return 'No fresh cable reading for '+(t.lastCable?.gapMs&&t.code==='cable_gap'?t.lastCable.gapMs:t.cableAgeMs)+' ms. The limit is '+d.limitsMs?.cableFresh+' ms.';
@@ -1542,10 +1546,10 @@ function render(){
       else if(reg){
         stage=r.rom<3?'Calibrating':'In progress';
         hint=(r.rom<3?'Calibration '+r.rom+' / 3 · ':'')+kg(s.lift)+' lift · '+kg(s.lower)+' lower';
-        if(r.dangerOneAt!==undefined&&now()-r.dangerOneAt<3000){
-          hint='Trainer reported danger = 1. Check the trainer.';warn=true;
-        }
       }else{stage='Rowing';hint='Erg · '+s.minutes+' min row'}
+      if(r.lastDanger&&now()-r.lastDanger.at<3000){
+        hint='Trainer reported danger = '+r.lastDanger.value+'. Check the trainer.';warn=true;
+      }
     }else{
       stage=missing?'Unavailable':last?'Last session':obstacle?'Check setup':'Ready';
       label=reg?'Review set':'Review row';icon='startIcon';disabled=!!obstacle;
