@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b0e10">
-<meta name="description" content="A local Bluetooth controller for Regular and Erg sessions on a compatible Vitruvian Trainer+.">
+<meta name="description" content="A local Bluetooth controller for Regular, Custom and Erg sessions on a compatible Vitruvian Trainer+.">
 <title>Liftline · Vitruvian Trainer+</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%230b1012'/%3E%3Cpath fill='%2378f2ca' d='M4 28l7-17h6l-7 17zm9 0l9-22h6l-9 22zm9 0 7-17h6l-7 17z'/%3E%3C/svg%3E">
 <style>
@@ -55,7 +55,7 @@ fieldset{padding:0;border:0;min-width:0;display:flex;flex-direction:column;flex:
 .muted,.unit,.units span,.hint,small,.sub,.metric span,.rangeEnds{color:var(--muted);font-size:.9rem;font-weight:400}
 .units span{display:flex;align-items:center;gap:.35rem}
 .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
-.loadCard{border:1px solid #32393c;background:#111517;padding:16px 14px 14px;border-radius:16px}
+.loadCard{container-type:inline-size;border:1px solid #32393c;background:#111517;padding:16px 14px 14px;border-radius:16px}
 .loadLabel{display:flex;align-items:center;gap:7px;flex-wrap:wrap;row-gap:1px;justify-content:center}
 .loadLabel strong{font-size:1rem;font-weight:600;letter-spacing:-.02em}
 .loadLabel small{font-size:.875rem}
@@ -270,11 +270,142 @@ dialog h3{margin-top:22px}
  .running .session{padding-top:8px}
  .running .stats{margin-top:10px}
 }
+@media(min-width:521px){
+ .loadCard .num input{font-size:clamp(1.25rem,calc((100cqi - 96px) / 2.9),2rem)}
+ @container(max-width:155px){
+  .loadCard .num{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .loadCard .num input{grid-column:1/3;grid-row:1;height:38px;font-size:1.7rem}
+  .loadCard .num button{width:100%}
+ }
+}
+.finishRow .tabs{width:173px;padding:3px;border-radius:13px;gap:2px;flex-shrink:0}
+.finishRow .tabs button{min-height:44px;font-size:.96rem;padding:0 4px;border-radius:10px}
+.repMotion{padding:12px 0 15px;color:var(--muted);font-size:.9rem}
+#phaseName{font-weight:600;color:var(--hot)}
+.motionPair{display:grid;grid-template-columns:1fr 1fr;gap:20px;text-align:center;margin-top:6px;color:var(--text);font-size:.94rem}
+.motionPair small{color:var(--muted);font-size:.82rem;margin-right:.35rem}
+.motionPair .track{height:4px;margin-top:6px}
+.motionPair .track div{transition:width .09s linear}
+#repValue.pending{color:#aab7bc}
+#verify{margin-top:10px}
+@media(max-width:520px){.finishRow .tabs{width:48%;min-width:142px}.finishRow .tabs button{font-size:.88rem}.repMotion{padding:5px 0 12px}.running .machine{max-height:min(185px,20svh)}}
+@media(max-height:650px) and (max-width:840px){.running .machine{display:none}}
+@media(max-width:380px){.motionPair{gap:8px;font-size:.86rem}.motionPair small{display:block;margin:0}.units span{font-size:.8rem}.meter output{font-size:1.55rem}.stats .metric output{font-size:1.75rem}.stats .metric span{font-size:1rem}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.modeTabs button{min-width:0;width:auto;flex:1;gap:6px;font-size:1rem}
+.moduleStrip{flex-wrap:wrap;background:#10171d;border:1px solid #30414e;border-radius:16px;margin:18px 0 12px;padding:13px 14px}
+.moduleStrip>div{flex:1 1 10rem;min-width:0}
+.moduleStrip .sub{display:block;margin-top:4px;overflow-wrap:anywhere}
+#openModule{border:1px solid #3d617b;border-radius:12px;min-height:44px;color:var(--hot);padding:0 12px;font-size:.93rem;background:#192c3a}
+#ergDetails .moduleKicker{margin:0;font-size:.92rem;color:var(--hot);font-weight:650}
+#ergDetails p{overflow-wrap:anywhere}
+#ergDetails dd{font-variant-numeric:tabular-nums}
+#ergDetails .secondary{padding:10px}
+#ergDetails .primary{margin-top:20px}
+#fileSection{margin-top:16px;border-top:1px solid var(--edge)}
+#fileSection summary{padding:15px 0 5px;min-height:44px;cursor:pointer;color:var(--hot);font-weight:550}
+.modeTabs .icon{width:21px;height:21px}
+.modeTabs button:last-child{flex:.78}
+#customPanel{min-width:0}
+#customPanel .sub{display:block;line-height:1.4;color:var(--muted);margin-top:3px;font-size:.88rem}
+.customHead{margin:21px 0 10px}
+.bleTag{font:600 .82rem/1.5 ui-monospace,monospace;color:var(--hot);background:#7cefc811;border:1px solid #7cefc82b;padding:2px 9px;border-radius:7px}
+.profileBox{position:relative}
+.profileBox select{width:100%;appearance:none;background:#101416;border:1px solid #41494e;padding:14px 38px 14px 15px;color:var(--text);line-height:1.35;font-family:inherit;font-weight:600;font-size:1.08rem;border-radius:13px;min-height:54px;cursor:pointer}
+.profileBox .icon{position:absolute;right:15px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--hot)}
+.profileBox select:focus-visible,summary:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+#customPanel #profileHint{margin:9px 0 12px}
+.quickBox{padding:3px 14px 12px;border:1px solid #34443f;border-radius:14px;background:linear-gradient(112deg,#192824,#161e1f)}
+#quickLoad{color:var(--text);width:100%;min-height:46px;gap:7px;font-size:1rem;justify-content:flex-start}
+#quickLoad svg{color:var(--hot);width:18px}
+#quickLoad small{color:#c2cdc9;font-size:.78rem;font-weight:470}
+.switch{margin-left:auto;display:block;width:42px;height:25px;flex:none;border-radius:20px;background:#464f54;padding:4px}
+.switch::after{content:'';display:block;width:17px;height:17px;border-radius:50%;background:#e1e9ea;transition:transform .14s}
+#quickLoad[aria-pressed=true] .switch{background:var(--hot)}
+#quickLoad[aria-pressed=true] .switch::after{background:#0d2421;transform:translateX(17px)}
+#customPanel #quickHint{margin:0;font-size:.85rem}
+.customSet{margin-top:5px}
+.paramHead{margin-top:14px;margin-bottom:4px}
+.paramHead button{gap:5px;color:var(--hot);padding-right:0}
+.tuneList,.commandCard{background:#101416;border:1px solid #30383c;border-radius:15px}
+.tune,.commandCard{padding:0 14px}
+.tune+.tune{border-top:1px solid #30383c}
+.tune summary,.commandCard summary{display:flex;align-items:center;gap:7px;list-style:none;min-height:52px;font-weight:570;font-size:.966rem;cursor:pointer;user-select:none}
+summary::-webkit-details-marker{display:none}
+.tune summary::after,.commandCard summary::after{content:"";width:7px;height:7px;border:solid #a6b1b4;border-width:0 1.8px 1.8px 0;transform:rotate(45deg);margin:-4px 3px 0 5px}
+details[open]>summary::after{transform:rotate(225deg);margin-top:4px}
+.tune summary span,.commandCard summary span{margin-left:auto;color:var(--hot);font-size:.8rem;font-weight:530}
+.tune summary span.issue{color:var(--alert)}
+.tune p,.commandCard p{color:var(--muted);font-size:.87rem;margin:0 0 13px}
+#group_safety p{color:var(--alert)}
+.paramGrid,.rampRow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.paramGrid label,.rampRow span,.autoForce{font-size:.88rem;color:#c5ced1}
+.tune input[type=number]{width:100%;min-width:0;min-height:44px;border-radius:10px;border:1px solid #384145;background:#1c2225;color:#f4f6f7;font-size:1.06rem;font-weight:560;appearance:textfield;text-align:center;padding:6px 4px}
+.tune input[type=number]::-webkit-inner-spin-button,.tune input[type=number]::-webkit-outer-spin-button{appearance:none;margin:0}
+.paramGrid input{display:block;margin-top:5px}
+.tune input[type=number].changed{border-color:#579a8b;color:var(--hot);background:#172926}
+#customPanel input[aria-invalid=true]{outline:2px solid var(--alert);outline-offset:1px}
+.tune input[type=number]:disabled{opacity:.63}
+.rampRow{grid-template-columns:1.38fr repeat(3,minmax(0,1fr));gap:7px;align-items:center;margin-bottom:7px}
+.rampRow span{line-height:1.24}
+.rampHeader span{color:var(--muted);font-size:.81rem;text-align:center}
+.rampHeader span:first-child{text-align:left}
+.restoreGroup{display:flex;color:var(--hot);margin:4px 0 2px auto}
+.autoForce{display:flex;align-items:center;margin-bottom:12px;gap:9px;cursor:pointer;min-height:38px}
+.autoForce input{margin:0;width:20px;height:20px;accent-color:var(--hot)}
+.commandCard{margin-top:12px}
+.commandCard summary span{color:var(--muted)}
+.commandCard pre{font:500 .82rem/1.7 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;user-select:all;color:#a2f4d9;margin:0 0 5px}
+#copyCommand{display:flex;color:var(--hot);margin:0 0 5px auto}
+#focusIssue{color:var(--alert);margin-top:8px}
+#diffSection h3{margin-top:16px}
+#diffSection dl{grid-template-columns:1.13fr 1fr;font-size:.93rem}
+#diffSection dd{color:var(--hot)}
+@media(min-width:841px){
+ body[data-mode=custom] .session{position:sticky;top:14px;align-self:start}
+ body[data-mode=custom] .control{min-height:0}
+ body[data-mode=custom] .machine{max-height:clamp(85px,22vh,220px)}
+ body[data-mode=custom] .trainer{min-height:0}
+}
+@media(min-width:841px) and (max-height:800px){
+ body[data-mode=custom] .session{padding-top:15px}
+ body[data-mode=custom] .session .section{margin-bottom:10px}
+ body[data-mode=custom] .session .machine{max-height:110px}
+ body[data-mode=custom] .session .actions{margin-top:12px}
+ body[data-mode=custom].running .machine{display:none}
+}
+@media(max-width:520px),(min-width:841px) and (max-width:938px){
+ .modeTabs{gap:3px;padding:4px}
+ .modeTabs button{font-size:.93rem;gap:4px}
+ .modeTabs button .icon{width:17px;height:17px}
+ .tune,.commandCard{padding:0 10px}
+ .rampRow{gap:5px;grid-template-columns:1.22fr repeat(3,minmax(0,1fr))}
+ .rampRow span{font-size:.78rem}
+ .rampRow input[type=number]{font-size:1rem;padding:4px 1px}
+ #customPanel .sub{font-size:.81rem}
+ .customHead{margin-top:16px}
+ .customSet .num{flex-shrink:0}
+ .paramHead h3{font-size:1rem}
+ .paramHead button{font-size:.84rem}
+}
+@media(max-width:380px){
+ .modeTabs button .icon,.paramHead button svg,#quickLoad svg{display:none}
+ .modeTabs button{font-size:.9rem;min-height:44px}
+ .quickBox{padding-inline:9px}
+ #quickLoad{gap:5px;font-size:.95rem}
+ #quickLoad small{font-size:.7rem}
+ .rampRow span{font-size:.75rem}
+ .paramHead{gap:3px}
+ .tune summary{font-size:.9rem}
+ .customSet .row .num{min-width:125px}
+}
 </style>
 </head>
 <body data-mode="regular">
 <svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs>
+<symbol id="tuning" viewBox="0 0 24 24"><path d="M3 6h4m4 0h10M3 12h10m4 0h4M3 18h3m4 0h11"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></symbol>
+<symbol id="chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="bolt" viewBox="0 0 24 24"><path d="m13 2-9 12h7l-1 8 10-13h-8z"/></symbol>
 <symbol id="bluetooth" viewBox="0 0 24 24"><path d="M6 6l12 11-6 5V2l6 5L6 18"/></symbol>
 <symbol id="dumbbell" viewBox="0 0 24 24"><path d="M8 12h8M1 12h2m18 0h2M5 6H3v12h2M19 6h2v12h-2"/><rect x="5" y="4" width="3" height="16" rx="1"/><rect x="16" y="4" width="3" height="16" rx="1"/></symbol>
 <symbol id="waves" viewBox="0 0 24 24"><path d="M2 7c4 0 4-4 8-2s4 4 8 2l4-2M2 13c4 0 4-4 8-2s4 4 8 2l4-2M2 19c4 0 4-4 8-2s4 4 8 2l4-2"/></symbol>
@@ -310,32 +441,40 @@ dialog h3{margin-top:22px}
       <button id="reset" class="textbtn"><svg class="icon" aria-hidden="true"><use href="#resetIcon"/></svg>Reset</button>
     </div>
     <fieldset id="inputs" aria-label="Workout settings">
-      <div class="tabs" role="group" aria-label="Training mode">
+      <div class="tabs modeTabs" role="group" aria-label="Training mode">
         <button id="regular" aria-pressed="true" aria-controls="regularPanel"><svg class="icon" aria-hidden="true"><use href="#dumbbell"/></svg>Regular</button>
+        <button id="custom" aria-pressed="false" aria-controls="customPanel"><svg class="icon" aria-hidden="true"><use href="#tuning"/></svg>Custom</button>
         <button id="erg" aria-pressed="false" aria-controls="ergPanel"><svg class="icon" aria-hidden="true"><use href="#waves"/></svg>Erg</button>
       </div>
       <div id="regularPanel">
         <div>
-          <div class="units"><h3>Resistance</h3><span>kg per cable</span></div>
+          <div class="units"><h3>Resistance</h3><span id="kgLimit">kg per cable</span></div>
           <div class="pair">
             <div class="loadCard">
               <label class="loadLabel" for="lift"><strong>Lift</strong><small>Concentric</small></label>
-              <div class="num"><button data-step="-0.5" data-key="lift" aria-label="Reduce lift weight in kg"><svg class="icon" aria-hidden="true"><use href="#minus"/></svg></button><input id="lift" type="number" required inputmode="decimal" min="4" max="20" step="0.1" value="4.0" autocomplete="off" aria-label="Lift weight in kg"><button data-step="0.5" data-key="lift" aria-label="Increase lift weight in kg"><svg class="icon" aria-hidden="true"><use href="#plus"/></svg></button></div>
+              <div class="num"><button data-step="-0.5" data-key="lift" aria-label="Reduce lift weight in kg"><svg class="icon" aria-hidden="true"><use href="#minus"/></svg></button><input id="lift" type="number" required inputmode="decimal" min="0.5" max="110" step="any" value="4.0" autocomplete="off" aria-label="Lift weight in kg"><button data-step="0.5" data-key="lift" aria-label="Increase lift weight in kg"><svg class="icon" aria-hidden="true"><use href="#plus"/></svg></button></div>
             </div>
             <div class="loadCard">
               <label class="loadLabel" for="lower"><strong>Lower</strong><small>Eccentric</small></label>
-              <div class="num"><button data-step="-0.5" data-key="lower" aria-label="Reduce lowering weight in kg"><svg class="icon" aria-hidden="true"><use href="#minus"/></svg></button><input id="lower" type="number" required inputmode="decimal" min="4" max="20" step="0.1" value="4.0" autocomplete="off" aria-label="Lowering weight in kg"><button data-step="0.5" data-key="lower" aria-label="Increase lowering weight in kg"><svg class="icon" aria-hidden="true"><use href="#plus"/></svg></button></div>
+              <div class="num"><button data-step="-0.5" data-key="lower" aria-label="Reduce lowering weight in kg"><svg class="icon" aria-hidden="true"><use href="#minus"/></svg></button><input id="lower" type="number" required inputmode="decimal" min="0.5" max="110" step="any" value="4.0" autocomplete="off" aria-label="Lowering weight in kg"><button data-step="0.5" data-key="lower" aria-label="Increase lowering weight in kg"><svg class="icon" aria-hidden="true"><use href="#plus"/></svg></button></div>
             </div>
           </div>
         </div>
         <div class="rows">
           <div class="row">
             <div><h3><label for="reps">Working reps</label></h3><span class="sub">After 3 calibration reps</span></div>
-            <div class="num"><button data-step="-1" data-key="reps" aria-label="Reduce working reps"><svg class="icon" aria-hidden="true"><use href="#minus"/></svg></button><input id="reps" type="number" required inputmode="numeric" min="1" max="30" step="1" value="8" autocomplete="off" aria-label="Working reps"><button data-step="1" data-key="reps" aria-label="Increase working reps"><svg class="icon" aria-hidden="true"><use href="#plus"/></svg></button></div>
+            <div class="num"><button data-step="-1" data-key="reps" aria-label="Reduce working reps"><svg class="icon" aria-hidden="true"><use href="#minus"/></svg></button><input id="reps" type="number" required inputmode="numeric" min="1" max="200" step="1" value="8" autocomplete="off" aria-label="Working reps"><button data-step="1" data-key="reps" aria-label="Increase working reps"><svg class="icon" aria-hidden="true"><use href="#plus"/></svg></button></div>
           </div>
           <div class="row">
             <div><h3><label for="change">Change per rep (kg)</label></h3><span class="sub" id="changeHint">Same load each rep</span></div>
-            <div class="num"><button data-step="-0.5" data-key="change" aria-label="Reduce change per rep in kg"><svg class="icon" aria-hidden="true"><use href="#minus"/></svg></button><input id="change" type="number" required inputmode="decimal" min="-2" max="2" step="0.5" value="0.0" autocomplete="off" aria-label="Change per rep in kg"><button data-step="0.5" data-key="change" aria-label="Increase change per rep in kg"><svg class="icon" aria-hidden="true"><use href="#plus"/></svg></button></div>
+            <div class="num"><button data-step="-0.5" data-key="change" aria-label="Reduce change per rep in kg"><svg class="icon" aria-hidden="true"><use href="#minus"/></svg></button><input id="change" type="number" required inputmode="text" min="-3" max="3" step="any" value="0.0" autocomplete="off" aria-label="Change per rep in kg"><button data-step="0.5" data-key="change" aria-label="Increase change per rep in kg"><svg class="icon" aria-hidden="true"><use href="#plus"/></svg></button></div>
+          </div>
+          <div class="row finishRow">
+            <div><h3 id="finishName">Finish last rep</h3><span class="sub" id="finishHint">After lowering</span></div>
+            <div class="tabs" role="group" aria-labelledby="finishName">
+              <button id="bottomEnd" type="button" aria-pressed="true">Bottom</button>
+              <button id="topEnd" type="button" aria-pressed="false">Top</button>
+            </div>
           </div>
         </div>
         <div class="band">
@@ -343,10 +482,61 @@ dialog h3{margin-top:22px}
             <div><h3><label for="band">Resistance band</label></h3><span class="sub" id="bandHint">Adds resistance as the cable extends</span></div>
             <output class="output" id="bandValue" for="band">Off</output>
           </div>
-          <input type="range" id="band" min="0" max="30" step="5" value="0" aria-describedby="bandHint">
-          <div class="rangeEnds" aria-hidden="true"><span>0%</span><span>15%</span><span>30%</span></div>
+          <input type="range" id="band" min="0" max="50" step="1" value="0" aria-describedby="bandHint">
+          <div class="rangeEnds" aria-hidden="true"><span>0%</span><span>25%</span><span>50%</span></div>
         </div>
       </div>
+      <div id="customPanel" hidden>
+  <div class="between customHead">
+    <h3><label for="profile">Starting profile</label></h3>
+    <span class="bleTag">0x04</span>
+  </div>
+  <div class="profileBox">
+    <select id="profile" aria-describedby="profileHint"><option value="old">Old School</option><option value="pump">Pump</option><option value="tut">Time Under Tension</option><option value="beast">TUT Beast</option><option value="negative">Eccentric Only</option></select>
+    <svg class="icon" aria-hidden="true"><use href="#chevron"/></svg>
+  </div>
+  <p id="profileHint" class="sub">Select a profile to restore its tuning values.</p>
+  <div class="quickBox" id="quickBox">
+    <button type="button" id="quickLoad" aria-pressed="false" aria-describedby="quickHint">
+      <svg class="icon" aria-hidden="true"><use href="#bolt"/></svg>
+      <span>Quick load</span><small>Experimental</small><span class="switch" aria-hidden="true"></span>
+    </button>
+    <p class="sub" id="quickHint">Uses the TUT Beast upper loading speed of 450 mm/s. Actual loading time is unverified.</p>
+  </div>
+  <div class="customSet">
+    <div class="row"><div><h3><label for="load">Target (kg)</label></h3><span class="sub" id="customLimit">Per cable</span></div><div class="num"><button data-step="-0.5" data-key="load" aria-label="Reduce custom target in kg"><svg class="icon" aria-hidden="true"><use href="#minus"/></svg></button><input id="load" type="number" required inputmode="decimal" min="0.5" max="110" step="any" value="4.0" autocomplete="off" aria-label="Custom target in kg"><button data-step="0.5" data-key="load" aria-label="Increase custom target in kg"><svg class="icon" aria-hidden="true"><use href="#plus"/></svg></button></div></div>
+    <div class="row"><div><h3><label for="customReps">Working reps</label></h3><span class="sub" id="customTotal"></span></div><div class="num"><button data-step="-1" data-key="customReps" aria-label="Reduce custom working reps"><svg class="icon" aria-hidden="true"><use href="#minus"/></svg></button><input id="customReps" type="number" required inputmode="numeric" min="1" max="253" step="1" value="8" autocomplete="off" aria-label="Custom working reps"><button data-step="1" data-key="customReps" aria-label="Increase custom working reps"><svg class="icon" aria-hidden="true"><use href="#plus"/></svg></button></div></div>
+    <div class="row"><div><h3><label for="customChange">Change per rep (kg)</label></h3><span class="sub" id="customLast"></span></div><div class="num"><button data-step="-0.5" data-key="customChange" aria-label="Reduce custom change in kg"><svg class="icon" aria-hidden="true"><use href="#minus"/></svg></button><input id="customChange" type="number" required inputmode="text" min="-3" max="3" step="any" value="0.0" autocomplete="off" aria-label="Custom change in kg"><button data-step="0.5" data-key="customChange" aria-label="Increase custom change in kg"><svg class="icon" aria-hidden="true"><use href="#plus"/></svg></button></div></div>
+    <div class="row finishRow">
+      <div><h3 id="customFinish">Finish last rep</h3><span class="sub" id="customFinishHint">After lowering</span></div>
+      <div class="tabs" role="group" aria-labelledby="customFinish">
+        <button type="button" id="customBottom" aria-pressed="true">Bottom</button>
+        <button type="button" id="customTop" aria-pressed="false">Top</button>
+      </div>
+    </div>
+  </div>
+  <div class="between paramHead">
+    <h3>Profile tuning</h3>
+    <button type="button" class="textbtn" id="restorePreset"><svg class="icon" aria-hidden="true"><use href="#resetIcon"/></svg>Restore profile</button>
+  </div>
+  <div class="tuneList"><details class="tune" id="group_ramps"><summary>Speed &amp; ramps<span id="changes_ramps"></span></summary><p>Min and max are cable speeds in mm/s. Lift uses positive speeds and lower uses negative speeds. Ramp is the raw rate setting for adding or removing load.</p><div class="rampRow rampHeader" aria-hidden="true"><span>Phase</span><span>Min</span><span>Max</span><span>Ramp</span></div><div class="rampRow"><span>Lift · unload</span><input id="cp_liftDownMin" type="number" inputmode="numeric" autocomplete="off" required step="1" min="0" max="750" title="Lift · unload min · 0x30 · i16" aria-label="Lift · unload min"><input id="cp_liftDownMax" type="number" inputmode="numeric" autocomplete="off" required step="1" min="0" max="750" title="Lift · unload max · 0x32 · i16" aria-label="Lift · unload max"><input id="cp_liftDownRamp" type="number" inputmode="decimal" autocomplete="off" required step="any" min="0" max="100" title="Lift · unload ramp · 0x34 · f32" aria-label="Lift · unload ramp"></div>
+<div class="rampRow"><span>Lift · load</span><input id="cp_liftUpMin" type="number" inputmode="numeric" autocomplete="off" required step="1" min="0" max="750" title="Lift · load min · 0x38 · i16" aria-label="Lift · load min"><input id="cp_liftUpMax" type="number" inputmode="numeric" autocomplete="off" required step="1" min="0" max="750" title="Lift · load max · 0x3A · i16" aria-label="Lift · load max"><input id="cp_liftUpRamp" type="number" inputmode="decimal" autocomplete="off" required step="any" min="0" max="100" title="Lift · load ramp · 0x3C · f32" aria-label="Lift · load ramp"></div>
+<div class="rampRow"><span>Lower · unload</span><input id="cp_lowerDownMin" type="number" inputmode="text" autocomplete="off" required step="1" min="-1300" max="0" title="Lower · unload min · 0x40 · i16" aria-label="Lower · unload min"><input id="cp_lowerDownMax" type="number" inputmode="text" autocomplete="off" required step="1" min="-1300" max="0" title="Lower · unload max · 0x42 · i16" aria-label="Lower · unload max"><input id="cp_lowerDownRamp" type="number" inputmode="decimal" autocomplete="off" required step="any" min="0" max="100" title="Lower · unload ramp · 0x44 · f32" aria-label="Lower · unload ramp"></div>
+<div class="rampRow"><span>Lower · load</span><input id="cp_lowerUpMin" type="number" inputmode="text" autocomplete="off" required step="1" min="-1300" max="0" title="Lower · load min · 0x48 · i16" aria-label="Lower · load min"><input id="cp_lowerUpMax" type="number" inputmode="text" autocomplete="off" required step="1" min="-1300" max="0" title="Lower · load max · 0x4A · i16" aria-label="Lower · load max"><input id="cp_lowerUpRamp" type="number" inputmode="decimal" autocomplete="off" required step="any" min="0" max="100" title="Lower · load ramp · 0x4C · f32" aria-label="Lower · load ramp"></div><button type="button" class="textbtn restoreGroup" id="restore_ramps">Restore speed &amp; ramps</button></details>
+<details class="tune" id="group_force"><summary>Force limits<span id="changes_force"></span></summary><p>Per cable. Auto uses target + 10 kg, capped at the trainer limit. A nonzero minimum can keep tension on the cables.</p><label class="autoForce"><input type="checkbox" id="autoForce" checked>Set maximum automatically</label><div class="paramGrid"><label for="cp_forceMin">Minimum kg<input id="cp_forceMin" type="number" inputmode="decimal" autocomplete="off" required step="any" min="0" max="110" title="Minimum kg · 0x50 · f32" aria-label="Minimum kg"></label><label for="cp_forceMax">Maximum kg<input id="cp_forceMax" type="number" inputmode="decimal" autocomplete="off" required step="any" min="0.5" max="110" title="Maximum kg · 0x54 · f32" aria-label="Maximum kg"></label></div><button type="button" class="textbtn restoreGroup" id="restore_force">Restore force limits</button></details>
+<details class="tune" id="group_cal"><summary>Calibration<span id="changes_cal"></span></summary><p>Total reps include calibration. Editing the total adjusts working reps. The adaptive count and seed range affect how the trainer establishes travel.</p><div class="paramGrid"><label for="cp_baseline">Calibration reps<input id="cp_baseline" type="number" inputmode="numeric" autocomplete="off" required step="1" min="1" max="253" title="Calibration reps · 0x05 · u8" aria-label="Calibration reps"></label><label for="cp_adaptive">Adaptive count<input id="cp_adaptive" type="number" inputmode="numeric" autocomplete="off" required step="1" min="1" max="254" title="Adaptive count · 0x06 · u8" aria-label="Adaptive count"></label><label for="cp_seed">Seed range<input id="cp_seed" type="number" inputmode="decimal" autocomplete="off" required step="any" min="0.1" max="100" title="Seed range · 0x08 · f32" aria-label="Seed range"></label><label for="packetReps">Total reps<input type="number" id="packetReps" inputmode="numeric" required min="2" max="254" step="1" autocomplete="off" title="Total reps · 0x04 · u8"></label></div><button type="button" class="textbtn restoreGroup" id="restore_cal">Restore calibration</button></details>
+<details class="tune" id="group_top"><summary>Top of rep<span id="changes_top"></span></summary><p>The inner and outer bands each have a distance per metre of travel and a maximum in mm. Threshold and drift are raw firmware values.</p><div class="paramGrid"><label for="cp_topThreshold">Threshold<input id="cp_topThreshold" type="number" inputmode="decimal" autocomplete="off" required step="any" min="0.1" max="100" title="Top Threshold · 0x0C · f32" aria-label="Top Threshold"></label><label for="cp_topDrift">Drift<input id="cp_topDrift" type="number" inputmode="text" autocomplete="off" required step="any" min="-100" max="100" title="Top Drift · 0x10 · f32" aria-label="Top Drift"></label><label for="cp_topInnerRate">Inner · mm/m<input id="cp_topInnerRate" type="number" inputmode="numeric" autocomplete="off" required step="1" min="1" max="1000" title="Top Inner · mm/m · 0x14 · i16" aria-label="Top Inner · mm/m"></label><label for="cp_topInnerMax">Inner · mm max<input id="cp_topInnerMax" type="number" inputmode="numeric" autocomplete="off" required step="1" min="1" max="1000" title="Top Inner · mm max · 0x16 · i16" aria-label="Top Inner · mm max"></label><label for="cp_topOuterRate">Outer · mm/m<input id="cp_topOuterRate" type="number" inputmode="numeric" autocomplete="off" required step="1" min="1" max="1000" title="Top Outer · mm/m · 0x18 · i16" aria-label="Top Outer · mm/m"></label><label for="cp_topOuterMax">Outer · mm max<input id="cp_topOuterMax" type="number" inputmode="numeric" autocomplete="off" required step="1" min="1" max="1000" title="Top Outer · mm max · 0x1A · i16" aria-label="Top Outer · mm max"></label></div><button type="button" class="textbtn restoreGroup" id="restore_top">Restore top of rep</button></details>
+<details class="tune" id="group_bottom"><summary>Bottom of rep<span id="changes_bottom"></span></summary><p>These bands affect the lower rep boundary. Eccentric Only uses a smaller inner band than the other profiles.</p><div class="paramGrid"><label for="cp_bottomThreshold">Threshold<input id="cp_bottomThreshold" type="number" inputmode="decimal" autocomplete="off" required step="any" min="0.1" max="100" title="Bottom Threshold · 0x1C · f32" aria-label="Bottom Threshold"></label><label for="cp_bottomDrift">Drift<input id="cp_bottomDrift" type="number" inputmode="text" autocomplete="off" required step="any" min="-100" max="100" title="Bottom Drift · 0x20 · f32" aria-label="Bottom Drift"></label><label for="cp_bottomInnerRate">Inner · mm/m<input id="cp_bottomInnerRate" type="number" inputmode="numeric" autocomplete="off" required step="1" min="1" max="1000" title="Bottom Inner · mm/m · 0x24 · i16" aria-label="Bottom Inner · mm/m"></label><label for="cp_bottomInnerMax">Inner · mm max<input id="cp_bottomInnerMax" type="number" inputmode="numeric" autocomplete="off" required step="1" min="1" max="1000" title="Bottom Inner · mm max · 0x26 · i16" aria-label="Bottom Inner · mm max"></label><label for="cp_bottomOuterRate">Outer · mm/m<input id="cp_bottomOuterRate" type="number" inputmode="numeric" autocomplete="off" required step="1" min="1" max="1000" title="Bottom Outer · mm/m · 0x28 · i16" aria-label="Bottom Outer · mm/m"></label><label for="cp_bottomOuterMax">Outer · mm max<input id="cp_bottomOuterMax" type="number" inputmode="numeric" autocomplete="off" required step="1" min="1" max="1000" title="Bottom Outer · mm max · 0x2A · i16" aria-label="Bottom Outer · mm max"></label></div><button type="button" class="textbtn restoreGroup" id="restore_bottom">Restore bottom of rep</button></details>
+<details class="tune" id="group_safety"><summary>Safety band<span id="changes_safety"></span></summary><p>These values affect the trainer’s unloading behaviour. Changes can delay unloading. The standard profiles all use 250 mm/m and 80 mm. Keep the preset values unless independently validated.</p><div class="paramGrid"><label for="cp_safetyRate">Band · mm/m<input id="cp_safetyRate" type="number" inputmode="numeric" autocomplete="off" required step="1" min="1" max="1000" title="Safety Band · mm/m · 0x2C · i16" aria-label="Safety Band · mm/m"></label><label for="cp_safetyMax">Band · mm max<input id="cp_safetyMax" type="number" inputmode="numeric" autocomplete="off" required step="1" min="1" max="1000" title="Safety Band · mm max · 0x2E · i16" aria-label="Safety Band · mm max"></label></div><button type="button" class="textbtn restoreGroup" id="restore_safety">Restore safety band</button></details></div>
+  <details class="commandCard" id="previewCard">
+    <summary>Command preview<span>96 bytes</span></summary>
+    <p id="packetHint"></p>
+    <pre id="customHex" tabindex="0" aria-label="Custom command in hexadecimal"></pre>
+    <button class="textbtn" id="copyCommand" type="button">Copy hex</button>
+  </details>
+  <button class="textbtn" id="focusIssue" type="button" hidden>Show setting to fix</button>
+</div>
+
       <div id="ergPanel" hidden>
         <div class="between"><h3>Rowing drag</h3><span class="muted">Level 1–10</span></div>
         <div id="dragBox">
@@ -371,7 +561,11 @@ dialog h3{margin-top:22px}
           <div><h3><label for="minutes">Duration</label></h3><span class="sub">Minutes</span></div>
           <div class="num"><button data-step="-1" data-key="minutes" aria-label="Reduce duration in minutes"><svg class="icon" aria-hidden="true"><use href="#minus"/></svg></button><input id="minutes" type="number" required inputmode="numeric" min="1" max="30" step="1" value="5" autocomplete="off" aria-label="Duration in minutes"><button data-step="1" data-key="minutes" aria-label="Increase duration in minutes"><svg class="icon" aria-hidden="true"><use href="#plus"/></svg></button></div>
         </div>
-        <p class="muted">The site requests a stop when time runs out. Adjust drag between sessions.</p>
+        <div class="moduleStrip between">
+          <div><h3>Erg module</h3><span id="moduleStatus" class="sub" role="status">Connect to check your trainer</span></div>
+          <button type="button" id="openModule" aria-haspopup="dialog" aria-controls="ergDetails">Check module</button>
+        </div>
+        <p class="muted">Liftline requests Stop when time runs out. Adjust drag between rows.</p>
       </div>
       <p id="settingsErr" class="notice warn" style="margin:16px 0 0" role="alert" hidden></p>
     </fieldset>
@@ -467,6 +661,13 @@ dialog h3{margin-top:22px}
 </svg>
 
     </div>
+    <div class="repMotion" id="repMotion" hidden>
+      <div class="between"><span>Bottom / top</span><span id="phaseName">Calibrating</span></div>
+      <div class="motionPair">
+        <div><small>Left</small><span id="leftRange">—</span><div class="track"><div id="leftTravel"></div></div></div>
+        <div><small>Right</small><span id="rightRange">—</span><div class="track"><div id="rightTravel"></div></div></div>
+      </div>
+    </div>
     <div class="stats">
       <div>
         <div class="statLabel flex"><svg class="icon" aria-hidden="true"><use href="#count"/></svg><span id="statName">Working reps</span></div>
@@ -482,6 +683,7 @@ dialog h3{margin-top:22px}
       <p id="notice" class="notice" role="status" hidden></p>
       <button class="primary" id="action"><svg class="icon" aria-hidden="true"><use id="actionIcon" href="#bluetooth"/></svg><span id="actionLabel">Connect trainer</span></button>
       <p id="hint" class="hint" role="status">Close the Vitruvian app before connecting.</p>
+      <button class="secondary" id="verify" hidden>Confirm both cables are unloaded</button>
       <button id="again" class="textbtn" hidden>Send stop again</button>
       <div class="between logRow" id="logRow" hidden>
         <span class="flex"><svg class="icon" aria-hidden="true"><use href="#count"/></svg><span id="logStatus" role="status"></span></span>
@@ -505,7 +707,7 @@ dialog h3{margin-top:22px}
     <button class="circle close" aria-label="Close session logs"><svg class="icon" aria-hidden="true"><use href="#xmark"/></svg></button>
   </div>
   <p id="logPolicy" class="muted"></p>
-  <p id="emptyLogs">Regular and Erg log automatically. After a session, open its log to see what stopped it.</p>
+  <p id="emptyLogs">All three modes log automatically. After a session, open its log to see what stopped it.</p>
   <div id="logDetails" hidden>
     <div class="between logNav">
       <button class="textbtn" id="newer">Newer</button>
@@ -534,6 +736,27 @@ dialog h3{margin-top:22px}
     </div>
   </div>
 </dialog>
+<dialog id="ergDetails" aria-labelledby="moduleTitle">
+  <div class="between section">
+    <h2 id="moduleTitle">Erg module 53</h2>
+    <button type="button" class="circle close" aria-label="Close module check"><svg class="icon" aria-hidden="true"><use href="#xmark"/></svg></button>
+  </div>
+  <p class="moduleKicker">Read-only check</p>
+  <p id="moduleAdvice" role="status"></p>
+  <dl id="moduleInfo" hidden></dl>
+  <button type="button" class="secondary" id="saveModuleReport" hidden>Download trainer report</button>
+  <details id="fileSection">
+  <summary>Check a mode file (optional)</summary>
+  <p id="fileHint">Choose a mode list or a single mode record in JSON. Liftline extracts module 53 and checks the transfer format here on your device. Nothing is installed or sent.</p>
+  <input type="file" id="moduleFile" accept=".json,application/json" aria-label="Choose Vitruvian mode file" aria-describedby="fileHint" hidden>
+  <button type="button" class="secondary" id="pickModule">Choose JSON file</button>
+  <p id="moduleFeedback" role="status" hidden></p>
+  <dl id="fileInfo" hidden></dl>
+  <button type="button" class="secondary" id="saveModuleFile" hidden>Save extracted Erg JSON</button>
+  </details>
+  <p id="moduleSaved" role="status" hidden></p>
+  <button type="button" class="primary close">Done</button>
+</dialog>
 <dialog id="help" aria-labelledby="helpTitle">
   <div class="between section"><h2 id="helpTitle">Setup &amp; safety</h2><button class="circle close" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#xmark"/></svg></button></div>
   <p class="warn">This independent controller has been tested with a simulated trainer only. It cannot guarantee a stop or replace the trainer’s safety features.</p>
@@ -541,30 +764,44 @@ dialog h3{margin-top:22px}
   <p>Open this page directly in Chrome on Android, Windows or Mac. Turn on Bluetooth, close any other trainer app and select <b>Connect</b>. Choose your own Trainer+ nearby. Connecting reads its status without starting a set.</p>
   <p>Select <b>Connected</b> to check the firmware, mode support or disconnect. If no device appears, check nearby device permissions and move closer.</p>
   <h3>Regular · 0x4F</h3>
-  <p>Lift sets resistance on the way up. Lower sets it on the way down. Tap a load to type tenths of a kilogram, or use the half-kilogram buttons. Set the working rep count after three range calibration reps.</p>
+  <p>Lift sets resistance on the way up. Lower sets it on the way down. Type a load or use the half-kilogram buttons. Liftline sends and displays loads rounded to 0.1 kg, rounding ties down. Set the working rep count after three range calibration reps.</p>
   <p>Change per rep adds or removes kg on each working rep. The band setting adds a linear resistance term as the cable extends. Its percentage is based on the lift setting. The resulting force depends on the trainer and cable travel.</p>
-  <p id="limitNote">For Regular, the site limits settings to 4–20 kg per cable or a lower limit reported by the trainer. This is a software limit and does not guarantee actual cable force.</p>
+  <p>Each cable has its own bottom and top. Liftline averages the last two measurements during calibration and the last three during working reps. The trainer determines the range it uses for resistance.</p>
+  <p>A grey number means the rep reached the top and is still pending. <b>Bottom</b> waits for the trainer to confirm the last rep. <b>Top</b> requests Stop at the last peak. The finish setting only affects the last rep.</p>
+  <p id="limitNote">Regular allows 0.5 kg up to the lower of 110 kg and your trainer’s reported maximum per cable. The limit includes any increase over the set and the band component. Choose 1–200 working reps, up to ±3 kg per rep and a band setting of 0–50%. These are software limits. Actual cable force can differ.</p>
+  <h3>Custom · 0x04</h3>
+  <p>Start with Old School, Pump, Time Under Tension, TUT Beast or Eccentric Only. The target is kg per cable. Choosing a profile restores the tuning fields and keeps your target, working reps, change and finish choice. Reset also clears those set controls. Settings last until you reload this page.</p>
+  <p><b>Quick load</b> is an experimental Old School variation. It changes only the lift loading window’s upper threshold from 600 to 450 mm/s. The factory Beast option belongs to TUT. Actual force and timing depend on the trainer.</p>
+  <p>Expand a tuning group to edit individual fields. Changed values are highlighted and listed at review. The command preview is local and shows the exact bytes for the current settings. Total reps are calibration plus working reps, up to 254. The trainer can report its own calibration count.</p>
+  <p class="warn">Experimental profiles can change load abruptly or affect unloading. Input checks cover numbers and packet structure only. They do not establish safe behaviour on the trainer. Use verified settings and check both cables after stopping.</p>
+  <p>Custom uses Phoenix’s four-byte Reset command for Stop. Regular and Erg use the two-byte Stop command. The app keeps the original mode for recovery.</p>
   <h3>Erg · 0x7A</h3>
+  <p>Open <b>Check module</b> in Erg to see the latest trainer report without starting a row. IMODE is the firmware feature for extra modes. Module 53 contains the rowing program. The trainer must also provide a way to confirm each start.</p>
+  <p>Vitruvian uses <b>0x79</b> to transfer a separate program. The file check previews that transfer offline. It cannot verify the source or compatibility of a file. Closing the check clears the selection. An imported version never changes a workout command.</p>
   <p>Choose a drag level and rowing time. Drag is a setting, measured separately from cable force. Choose Review row and then Send Erg command. Liftline sends the request even if the firmware does not list Erg. It uses the reported module version or sends zero if unavailable. The trainer may reject it. Wait for “Rowing” before pulling. Liftline requests a stop if the trainer rejects the command or fails to confirm within 3 seconds. It cannot install or unlock modules. Use only a rowing setup approved for your trainer.</p>
   <h3>Session logs</h3>
-  <p>Both modes log automatically. If the trainer unloads early, you can tap <b>Mark issue</b> to record the time. This button only adds a timestamp. Use <b>Stop</b> to end the session.</p>
+  <p>All three modes log automatically. If the trainer unloads early, you can tap <b>Mark issue</b> to record the time. This button only adds a timestamp. Use <b>Stop</b> to end the session.</p>
   <p>After the set, choose <b>View log</b> to see why Liftline requested a stop. The latest five logs stay in this browser when local storage is available. Download or copy a log to share it. Logs include settings, firmware, recent cable readings and Bluetooth events.</p>
   <h3>Stopping</h3>
-  <p>In both Regular and Erg, Liftline displays and logs nonzero <b>danger</b> readings without stopping the session for that field alone. Their meaning is unverified. Check the trainer if a warning appears. Separate deload flags still trigger a stop request.</p>
+  <p>In Regular and Custom, stall detection starts after calibration once a working rep is pending or confirmed. It checks for five seconds of low cable speed while the cables are extended. A trainer-reported deload can also start that check. Movement or a confirmed rep clears it.</p>
+  <p>Range warnings, deload warnings and the danger reading are recorded in the log. They do not issue a Stop on their own. The trainer can still unload independently. Take any warning seriously.</p>
   <p>Read your trainer’s safety instructions first. Know how to stop it independently. Keep the controls within reach and stay on this page. A background tab, sleeping device or dropped link can prevent a stop.</p>
-  <p>Tap <b>Stop</b> or press Escape. The site also requests a stop at the rep or time target and if it detects a fault or stale readings. Always verify that both cables are unloaded before leaving the machine.</p>
+  <p>Tap <b>Stop</b> or press Escape. Liftline also requests Stop on the selected target, a trainer diagnostic fault, five consecutive failed monitor reads or hiding this page. If the rep stream stalls, use Stop yourself. If the link drops, use the trainer’s own controls and reconnect to the same trainer for a recovery stop.</p>
+  <p>Always verify both cables are unloaded. A Bluetooth acknowledgement only confirms that the write succeeded.</p>
   <button class="secondary close">Close</button>
 </dialog>
 <dialog id="deviceInfo" aria-labelledby="infoTitle">
   <div class="between section"><h2 id="infoTitle">Trainer details</h2><button class="circle close" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#xmark"/></svg></button></div>
   <dl id="deviceData"></dl>
   <h3>Regular</h3><p id="regularSupport"></p>
+  <h3>Custom</h3><p id="customSupport"></p>
   <h3>Erg</h3><p id="ergSupport"></p>
   <button id="disconnect" class="secondary">Disconnect trainer</button>
 </dialog>
 <dialog id="review" aria-labelledby="reviewTitle">
   <div class="between section"><h2 id="reviewTitle">Review set</h2><button class="circle close" aria-label="Cancel"><svg class="icon" aria-hidden="true"><use href="#xmark"/></svg></button></div>
   <dl id="summary"></dl>
+  <div id="diffSection" hidden><h3>Profile changes</h3><dl id="tuningDiff"></dl><p class="warn" id="tuneWarning"></p></div>
   <p id="instructions"></p>
   <p class="warn">Experimental control. Danger readings alone won’t stop this session. Actual force can differ from the settings. A lost connection may prevent stopping.</p>
   <label class="check"><input type="checkbox" id="confirm"><span>I’ve checked the setup and know how to stop the trainer without this page.</span></label>
@@ -588,9 +825,22 @@ const UUID = {
   access:'8d4948fe-c73b-4555-8efa-90a51b72894b',
   modes:'4a2a7736-21f0-4e23-adec-4ef6c278290e'
 };
-const STOP = () => new Uint8Array([0x50,0]);
-const MIN=4, MAX=20, FRESH=1450;
+const STOP = mode => new Uint8Array(mode==='custom'?[0x0a,0,0,0]:[0x50,0]);
+const MIN=0.5, MAX=110, FRESH=1450; // FRESH only controls the live display.
+function tenths(v){
+  const scaled=v*10,lo=Math.floor(scaled);
+  return (lo+Number(scaled-lo>.5+4*Number.EPSILON*Math.max(1,Math.abs(scaled))))/10;
+}
+function prepareSet(s){
+  if(s.mode==='custom')return {...s,load:tenths(s.load),params:Object.freeze({...s.params})};
+  return s.mode==='regular'?{...s,lift:tenths(s.lift),lower:tenths(s.lower)}:s;
+}
+function combinedKg(s){
+  const c=prepareSet(s);
+  return Math.max(c.lift,c.lower)+Math.max(0,c.change*(c.reps-1))+c.lift*c.band/100;
+}
 const ERG_REPLY_MS=3000;
+const ERG_MODULE=53, IMODE_MASK=0x08000000;
 // The native rower uses a virtual boat mass, not a cable load. The Android
 // client uses 96 in that field if no maximum is available.
 const DEFAULT_BOAT_KG=96;
@@ -602,7 +852,7 @@ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const round=v=>Math.round(v*100)/100;
 const fmt=v=>Number.isFinite(v)?v.toFixed(1):'–';
 const kg=v=>fmt(v)+' kg';
-const signed=v=>v>0?'+'+fmt(v):fmt(v);
+const signed=v=>(v>0?'+':'')+(Number.isInteger(v)?fmt(v):String(v));
 const timer=n=>[Math.floor(n/60),Math.floor(n%60)].map(k=>String(k).padStart(2,'0')).join(':');
 function requireData(d,n) {
   if (!(d instanceof DataView)||d.byteLength<n) throw Error('Incomplete trainer data.');
@@ -627,19 +877,29 @@ function modes(d) {
   requireData(d,96);
   const count=d.getUint8(11);
   if(d.getUint8(1)!==1||count>16) throw Error('Unrecognised trainer mode list.');
-  const installed=[];
-  for(let i=0;i<count;i++) if(d.getUint16(32+4*i,true)===53) installed.push(d.getUint16(34+4*i,true));
-  return {erg:installed.length===1?installed[0]:null,id:d.getUint16(12,true),result:d.getUint8(10)};
+  const table=Array.from({length:count},(_,i)=>({id:d.getUint16(32+4*i,true),version:d.getUint16(34+4*i,true)}));
+  const installed=table.filter(x=>x.id===ERG_MODULE);
+  // Transfer status and the activation result share a characteristic. Never
+  // interpret a transfer response or an inventory entry as a rowing start.
+  const transfer={state:d.getUint8(2),result:d.getUint8(3),moduleId:d.getUint16(4,true),
+    offset:d.getUint16(6,true),detail:d.getUint8(14)};
+  return {erg:installed.length===1?installed[0].version:null,id:d.getUint16(12,true),
+    result:d.getUint8(10),table,transfer};
 }
 function sample(d) {
   requireData(d,16);
-  const side=i=>({p:d.getInt16(i,true)/10, v:d.getInt16(i+2,true)/10, f:d.getInt16(i+4,true)/100});
+  const side=i=>({p:d.getInt16(i,true)/10, v:d.getInt16(i+2,true)/10, f:d.getUint16(i+4,true)/100});
   return {stamp:d.getUint32(0,true),left:side(4),right:side(10),
-          flags:d.byteLength>=20?d.getUint16(16,true):0,danger:d.byteLength>=20?d.getUint8(18):0};
+          flags:d.byteLength>=18?d.getUint16(16,true):0,danger:d.byteLength>=19?d.getUint8(18):0};
 }
 function reps(d) {
+  requireData(d,6);
+  if(d.byteLength===6)return {legacy:true,up:d.getUint16(0,true),down:d.getUint16(4,true),
+    rangeTop:null,rangeBottom:null,rom:0,romTotal:0,count:0,total:0};
   requireData(d,24);
-  return {rom:d.getUint16(16,true),romTotal:d.getUint16(18,true),
+  return {legacy:false,up:d.getUint32(0,true),down:d.getUint32(4,true),
+    rangeTop:d.getFloat32(8,true),rangeBottom:d.getFloat32(12,true),
+    rom:d.getUint16(16,true),romTotal:d.getUint16(18,true),
     count:d.getUint16(20,true),total:d.getUint16(22,true)};
 }
 function diagnostics(d) {
@@ -653,11 +913,9 @@ function compatibility(mode,c) {
   if(!c?.info)return 'Trainer details unavailable.';
   const f=c.info;
   if(f.hardware.toLowerCase()==='euclid')return 'This generation does not support these modes.';
-  if(mode==='regular') {
-    if(f.flags===null)return 'Firmware does not report mode support.';
-    if(!within(f.force,MIN,500))return 'The trainer did not report a usable force limit.';
-    if(!(f.flags&0x02000000))return 'This firmware does not report Regular support.';
-    if(!c.hasReps)return 'Regular needs the trainer’s rep counter.';
+  if(isSet(mode)) {
+    if(!within(f.force,MIN,500))return modeName(mode)+' needs the trainer’s per-cable limit. Reconnect to read it.';
+    if(!c.hasReps)return modeName(mode)+' needs the trainer’s rep counter.';
   } else if(mode==='erg') {
     // A missing capability advertisement is not a rejection of the request.
     if(c.allowed===false)return 'Trainer reports no Erg access. Check access in the Vitruvian app.';
@@ -666,22 +924,25 @@ function compatibility(mode,c) {
   return '';
 }
 function settingsError(s,max=MAX) {
+  if(s.mode==='custom')return customIssue(s,max)?.message||'';
   if(s.mode==='erg')return Number.isInteger(s.drag)&&within(s.drag,1,10)&&
     Number.isInteger(s.minutes)&&within(s.minutes,1,30)?'':'Choose drag 1–10 and a time of 1–30 minutes.';
-  if(s.mode!=='regular'||!Number.isInteger(s.reps)||!within(s.reps,1,30))return 'Choose 1 to 30 reps.';
-  if(![s.lift,s.lower].every(v=>within(v,MIN,max)&&Math.abs(Math.round(v*10)-v*10)<1e-6))
-    return 'Set each cable to 4–'+max+' kg in 0.1 kg steps.';
-  if(s.reps===1&&s.change!==0)return 'Set change per rep to zero for one working rep.';
-  if(!Number.isInteger(s.band)||s.band%5!==0||!within(s.band,0,30)||!within(s.change,-2,2)||!Number.isInteger(s.change*2))return 'Check the band and per-rep settings.';
-  const last=s.change*(s.reps-1);
-  if(round(Math.min(s.lift,s.lower)+Math.min(0,last))<MIN)return 'The last rep would drop below 4 kg. Reduce the decrease or rep count.';
-  if(Math.max(s.lift,s.lower)+Math.max(0,last)+s.lift*s.band/100>max+1e-6)
+  if(s.mode!=='regular'||!Number.isInteger(s.reps)||!within(s.reps,1,200))return 'Choose 1 to 200 working reps.';
+  if(![s.lift,s.lower].every(v=>within(v,MIN,max)))return 'Set each cable to 0.5–'+max+' kg.';
+  if(!Number.isInteger(s.band)||!within(s.band,0,50))return 'Choose 0–50% band resistance.';
+  if(!within(s.change,-3,3))return 'Choose a change from −3 to +3 kg per rep.';
+  const c=prepareSet(s),last=c.change*(c.reps-1);
+  if(Math.min(c.lift,c.lower)+Math.min(0,last)<MIN-1e-6)
+    return 'The last rep would drop below 0.5 kg. Reduce the decrease or rep count.';
+  if(combinedKg(c)>max+1e-6)
     return 'The combined settings exceed '+max+' kg per cable. Lower the load, band or rep change.';
   return '';
 }
 function packet(s,c) {
   const err=compatibility(s.mode,c)||settingsError(s,limit(c.info));
   if(err)throw Error(err);
+  s=prepareSet(s);
+  if(s.mode==='custom')return activation(s,limit(c.info));
   const out=new Uint8Array(s.mode==='regular'?28:120), d=new DataView(out.buffer);
   const f=(i,v)=>d.setFloat32(i,v,true);
   if(s.mode==='regular'){
@@ -691,7 +952,7 @@ function packet(s,c) {
     f(8,s.lift);f(12,s.lower);f(16,s.change);f(20,s.lift*s.band/100);f(24,0);
   } else {
     d.setUint32(0,0x7a,true);
-    d.setUint16(4,53,true);
+    d.setUint16(4,ERG_MODULE,true);
     // Without a reported revision, leave both bytes zero. Acceptance is
     // unknown until a fresh module 53 success arrives from this trainer.
     if(hasRevision(c))d.setUint16(6,c.module,true);
@@ -699,6 +960,337 @@ function packet(s,c) {
     f(56,ergBoat(c));f(60,s.drag);f(64,0);
   }
   return out;
+}
+
+// Activation packet. Each preset supplies four (min mm/s, max mm/s, ramp)
+// triples. Firmware receives the triples, never the name or Quick load switch.
+const presets=Object.freeze({
+  old:{name:'Old School',ramps:[0,20,3,75,600,50,-1300,-1200,100,-260,-110,0]},
+  pump:{name:'Pump',ramps:[50,450,10,500,600,50,-700,-550,1,-100,-50,1]},
+  tut:{name:'Time Under Tension',ramps:[250,350,7,450,600,50,-900,-700,70,-100,-50,14]},
+  beast:{name:'TUT Beast',ramps:[150,250,7,350,450,50,-900,-700,70,-100,-50,28]},
+  negative:{name:'Eccentric Only',ramps:[50,550,50,650,750,10,-900,-700,70,-100,-50,20]}
+});
+const isSet=mode=>mode==='regular'||mode==='custom';
+const calGoal=s=>s.mode==='custom'?s.params.baseline:3;
+const modeName=m=>m==='custom'?'Custom':m==='regular'?'Regular':'Erg';
+const AUTO_CEILING_KG=10;
+function defaultForceMax(load,limitKg){
+  return Math.min(limitKg,round(tenths(load)+AUTO_CEILING_KG));
+}
+// The same schema drives the editor, validation and little-endian encoding.
+// Ranges are Liftline input checks, not certified firmware limits.
+const fields=[];
+function field(group,key,label,offset,type,base,min,max){
+  fields.push({group,key,label,offset,type,base,min,max});
+}
+field('cal','baseline','Calibration reps',5,'u8',3,1,253);
+field('cal','adaptive','Adaptive count',6,'u8',3,1,254);
+field('cal','seed','Seed range',8,'f32',5,0.1,100);
+for(const [side,start] of [['top',12],['bottom',28]]){
+  field(side,side+'Threshold','Threshold',start,'f32',5,0.1,100);
+  field(side,side+'Drift','Drift',start+4,'f32',0,-100,100);
+  for(const [i,band] of ['Inner','Outer'].entries()){
+    field(side,side+band+'Rate',band+' · mm/m',start+8+4*i,'i16',i?200:250,1,1000);
+    field(side,side+band+'Max',band+' · mm max',start+10+4*i,'i16',i?30:250,1,1000);
+  }
+}
+field('safety','safetyRate','Band · mm/m',44,'i16',250,1,1000);
+field('safety','safetyMax','Band · mm max',46,'i16',80,1,1000);
+const rampNames={liftDown:'Lift · unload',liftUp:'Lift · load',lowerDown:'Lower · unload',lowerUp:'Lower · load'};
+Object.entries(rampNames).forEach(([key,name],i)=>{
+  const off=48+8*i,lo=i<2?0:-1300,hi=i<2?750:0;
+  field('ramps',key+'Min',name+' min',off,'i16',null,lo,hi);
+  field('ramps',key+'Max',name+' max',off+2,'i16',null,lo,hi);
+  field('ramps',key+'Ramp',name+' ramp',off+4,'f32',null,0,100);
+});
+field('force','forceMin','Minimum kg',80,'f32',0,0,MAX);
+field('force','forceMax','Maximum kg',84,'f32',null,MIN,MAX);
+
+function baseParams(profile,load,cap){
+  if(!Object.hasOwn(presets,profile))throw Error('Unknown lifting profile.');
+  const params={};let n=0;
+  for(const f of fields)params[f.key]=f.group==='ramps'?presets[profile].ramps[n++]:f.base;
+  if(profile==='negative')params.bottomInnerRate=50;
+  params.forceMax=defaultForceMax(load,cap);
+  return params;
+}
+function quickEnabled(s){
+  return s.profile==='old'&&s.params.liftUpMax===presets.beast.ramps[4];
+}
+function changedFields(s,cap){
+  const base=baseParams(s.profile,s.load,cap);
+  return fields.filter(f=>s.params[f.key]!==base[f.key]).map(f=>({...f,base:base[f.key],value:s.params[f.key]}));
+}
+function paramLabel(f){
+  return (f.group==='safety'?'Safety ':f.group==='top'?'Top ':f.group==='bottom'?'Bottom ':'')+f.label;
+}
+function customIssue(s,cap){
+  const problem=(key,message)=>({key,message});
+  if(!Object.hasOwn(presets,s.profile)||!s.params)return problem('profile','Choose a starting profile.');
+  if(!within(s.load,MIN,cap))return problem('load','Choose a target from 0.5 to '+cap+' kg per cable.');
+  if(!Number.isInteger(s.reps)||!within(s.reps,1,253))return problem('customReps','Choose 1–253 whole working reps.');
+  if(!within(s.change,-3,3))return problem('customChange','Choose a change between −3 and +3 kg per rep.');
+  const p=s.params;
+  for(const f of fields){
+    const v=p[f.key],hi=f.group==='force'?cap:f.max;
+    if(!within(v,f.min,hi)||(f.type!=='f32'&&!Number.isInteger(v)))
+      return problem(f.key,paramLabel(f)+' must be '+(f.type==='f32'?'':'a whole number ')+
+        'between '+f.min+' and '+hi+'.');
+  }
+  if(s.reps+p.baseline>254)return problem('customReps','Calibration and working reps combined must be 254 or fewer.');
+  for(const [key,name] of Object.entries(rampNames)){
+    if(p[key+'Min']>=p[key+'Max'])return problem(key+'Max',name+' maximum must exceed its minimum.');
+  }
+  for(const phase of ['lift','lower']){
+    if(p[phase+'DownMax']>p[phase+'UpMin'])
+      return problem(phase+'UpMin',(phase==='lift'?'Lift':'Lower')+' speed windows overlap. Load must start at or above the unload maximum.');
+  }
+  const first=tenths(s.load),last=first+(s.reps-1)*s.change;
+  if(Math.min(first,last)<MIN-1e-6||Math.max(first,last)>cap+1e-6)
+    return problem('customChange','The set must stay between 0.5 and '+cap+' kg per cable, including each rep change.');
+  if(p.forceMin>Math.min(first,last)+1e-6)return problem('forceMin','Minimum force exceeds the lightest planned rep.');
+  if(p.forceMax<Math.max(first,last)-1e-6)return problem('forceMax','Maximum force is below the heaviest planned rep. Check force limits or reduce the rep change.');
+  if(p.forceMin>=p.forceMax)return problem('forceMin','Minimum force must be less than maximum force.');
+  return null;
+}
+function activation(s,cap){
+  const issue=customIssue(s,cap);
+  if(issue)throw Error(issue.message);
+  const data=new Uint8Array(96),v=new DataView(data.buffer);
+  v.setUint32(0,4,true);
+  data[4]=s.reps+s.params.baseline;
+  for(const f of fields){
+    const n=s.params[f.key];
+    if(f.type==='u8')v.setUint8(f.offset,n);
+    else if(f.type==='i16')v.setInt16(f.offset,n,true);
+    else v.setFloat32(f.offset,n,true);
+  }
+  v.setFloat32(88,tenths(s.load),true);
+  v.setFloat32(92,s.change,true);
+  return data;
+}
+
+// Phoenix 1.1.4 tracks positions in mm and velocities in mm/s. Keep original
+// Liftline raw log fields (cm and cm/s) intact, and convert once at this boundary.
+const STALL_MS=5000, MONITOR_TIMEOUT=1500, MAX_MISSES=5;
+const metricSides=['left','right'];
+class MonitorFilter {
+  constructor(){
+    this.good=[0,0];this.prev=null;this.smoothed=null;this.filtered=false;
+  }
+  take(a,t){
+    const pos=[],vel=[];
+    for(const [i,k] of metricSides.entries()){
+      const mm=Math.round(a[k].p*10);
+      if(within(mm,-10000,10000))this.good[i]=mm;
+      pos.push(this.good[i]);vel.push(Math.round(a[k].v*10));
+    }
+    // Update the comparison point even when rejecting a jump. Otherwise one
+    // dropped frame could cause every following position to be rejected.
+    const jump=this.prev&&pos.some((p,i)=>Math.abs(this.prev[i]-p)>200);
+    this.prev=pos;
+    if(jump||metricSides.some(k=>!within(a[k].f,0,110))){
+      this.filtered=true;return null;
+    }
+    if(!this.filtered)this.smoothed=vel.map((v,i)=>this.smoothed ? .3*v+.7*this.smoothed[i] : v);
+    this.filtered=false;
+    return {pos,raw:vel,vel:this.smoothed||[0,0],at:t};
+  }
+}
+function average(list){return list.reduce((a,b)=>a+b,0)/list.length}
+function emptyRange(){return {top:null,bottom:null,tops:[],bottoms:[]}}
+function edgeDelta(prev,v) {
+  if(v>=prev)return v-prev;
+  return prev>=0xff00&&prev<=0xffff&&v<=0xff ? 65536-prev+v : 0;
+}
+class RepTracker {
+  constructor(settings,report){
+    this.settings=settings;this.report=report;this.goal=calGoal(settings);
+    this.ranges=[emptyRange(),emptyRange()];
+    this.metric=null;this.anchor=null;this.moved=false;this.held=null;
+    this.counter=null;this.seenProgress=false;this.legacy=null;this.synced=false;
+    this.rom=0;this.count=0;this.pending=false;this.ending=null;
+    this.phase='idle';this.progress=0;this.history=[];this.startPos=0;this.peak=0;
+    this.stallAt=null;this.released=false;this.lastDeload=-Infinity;
+  }
+  baseline(a){
+    if(!a)return;
+    const pos=metricSides.map(k=>Math.round(a[k].p*10));
+    this.anchor=pos;
+    pos.forEach((v,i)=>{if(v>0&&v<=10000)this.ranges[i].bottom=v});
+  }
+  seed(x){
+    if(!Number.isFinite(x.rangeTop)||!Number.isFinite(x.rangeBottom)||
+       x.rangeTop<=0||x.rangeBottom<0||(x.rangeTop===300&&x.rangeBottom===0))return;
+    for(const side of this.ranges){
+      side.top??=x.rangeTop*10;side.bottom??=x.rangeBottom*10;
+    }
+  }
+  snapshot(){
+    const result={calibrationTarget:this.goal,phase:this.phase,pending:this.pending,progress:this.progress,movement:this.moved,
+      stallMs:this.stallAt==null?null:Math.max(0,Math.round(this.metric.at-this.stallAt)),deloadArmed:this.released};
+    this.ranges.forEach((s,i)=>{
+      result[metricSides[i]]={topMm:s.top,bottomMm:s.bottom,lastTopMm:s.tops.at(-1)??null,lastBottomMm:s.bottoms.at(-1)??null};
+    });
+    return result;
+  }
+  event(type,label){
+    this.report(type,label,{calibration:this.rom,working:this.count,up:this.counter?.up,down:this.counter?.down,
+      ...this.snapshot()});
+  }
+  edge(name){
+    const n=this.rom<this.goal?2:3;
+    this.metric?.pos.forEach((v,i)=>{
+      if(v<=0)return;
+      const side=this.ranges[i],list=side[name+'s'];
+      list.push(v);if(list.length>n)list.shift();
+      side[name]=average(list);
+    });
+  }
+  direction(){
+    if(!this.metric||this.rom<this.goal)return;
+    const current=Math.max(...this.metric.pos);
+    if(current<=0)return;
+    const h=this.history;
+    h.push(current);if(h.length>3)h.shift();
+    if(h.length<2)return;
+    const delta=current-h[0];
+    const next=delta>50?'lifting':delta< -50?'lowering':this.phase;
+    if(next!==this.phase){
+      this.phase=next;this.peak=current;
+      if(next==='lifting')this.startPos=current;
+    }
+    if(this.phase==='idle'){this.progress=0;return}
+    const lifting=this.phase==='lifting';
+    if(lifting)this.peak=Math.max(this.peak,current);
+    const low=lifting?this.startPos:(this.ranges[0].bottom??this.ranges[1].bottom??this.startPos);
+    const travel=this.peak-low;
+    this.progress=travel>100?clamp((lifting?current-low:this.peak-current)/travel,0,1):0;
+  }
+  // The web Regular variant uses the three explicit ROM confirmations. A
+  // directional notification alone cannot consume one of the calibration reps.
+  receive(x,t,fromHold=false){
+    if(this.ending)return 'finished';
+    const legacy=!!x.legacy;
+    if(this.legacy!==null&&legacy!==this.legacy)return 'format_mismatch';
+    const custom=this.settings.mode==='custom';
+    if(!legacy){
+      if(custom){
+        // Activation carries a TOTAL on write. Its modern notification has
+        // separate working and ROM counts. Some firmware sends 0 for total.
+        if(x.total!==0&&x.total!==this.settings.reps)return 'different_set';
+        if(x.romTotal>253||x.rom>(x.romTotal||this.goal)||x.count>this.settings.reps)return 'inconsistent';
+      }else{
+        if(x.total!==this.settings.reps||x.romTotal!==this.goal)return 'different_set';
+        if(x.rom>this.goal||x.count>x.total||(x.count>0&&x.rom<this.goal))return 'inconsistent';
+      }
+    }
+    const reset=!x.up&&!x.down&&!x.rom&&!x.count;
+    if(!this.moved){
+      if(!legacy&&!reset){
+        if(x.rom===1&&!x.count)this.held={x,at:t};
+        return this.held?.x===x?'hold':'before_motion';
+      }
+      this.held=null;this.legacy=legacy;this.counter=x;this.synced=true;
+      if(!legacy)this.seed(x);
+      return 'baseline';
+    }
+    if(!legacy&&!this.seenProgress&&!x.rom&&!x.count&&x.up>this.goal&&x.down>this.goal){
+      this.counter=x;this.legacy=false;this.seenProgress=true;
+      return 'carryover';
+    }
+    if(legacy&&!this.counter){
+      this.legacy=true;this.counter=x;this.synced=true;return 'baseline';
+    }
+    const old=this.counter||{up:0,down:0,rom:0,count:0};
+    const up=edgeDelta(old.up,x.up),down=edgeDelta(old.down,x.down);
+    if((x.up<old.up&&(!legacy||!up))||(x.down<old.down&&(!legacy||!down))||
+       (!legacy&&(x.count<this.count||(x.rom<this.rom&&(!custom||(!x.count&&x.rom!==0))))))return 'stale';
+    if(!legacy&&x.count===this.settings.reps&&!this.synced&&this.settings.reps>1)return 'prior_terminal';
+    if(this.counter&&!up&&!down&&x.rom===old.rom&&x.count===old.count)return 'duplicate';
+    if(custom&&!legacy&&x.romTotal&&this.rom<this.goal&&!this.count)
+      this.goal=x.romTotal;
+    const was=this.count,before=this.rom;
+    this.legacy=legacy;this.counter=x;this.synced=true;
+    if(!reset)this.seenProgress=true;
+    if(!legacy)this.seed(x);
+    if(up){
+      this.edge('top');
+      if(!legacy&&this.rom>=this.goal&&!this.pending){
+        this.pending=true;
+        if(this.settings.stopAtTop&&this.count+1>=this.settings.reps){
+          this.count=this.settings.reps;this.pending=false;this.ending='target_top';
+        }
+      }
+      this.event('rep_top',before<this.goal?'Calibration top.':this.ending?'Final rep reached the top.':legacy?'Working rep at top.':'Top reached · rep pending.');
+    }
+    if(down){
+      this.edge('bottom');this.pending=false;
+      this.event('rep_bottom',before<this.goal?'Calibration bottom.':'Bottom reached.');
+    }
+    if(legacy){
+      const sum=this.rom+this.count+up;
+      this.rom=Math.min(sum,this.goal);this.count=clamp(sum-this.goal,0,this.settings.reps);
+    }else{
+      if(custom){
+        // Match the Phoenix activation path when only directional counters
+        // advance during calibration or ROM resets on entry to working reps.
+        this.rom=x.count?this.goal:Math.min(this.goal,Math.max(this.rom,x.rom||this.rom+up));
+      }else this.rom=x.rom;
+      this.count=Math.max(this.count,x.count);
+    }
+    if(this.count>was){
+      this.pending=false;this.phase='idle';this.progress=0;
+      this.clearStall('Rep confirmed.');
+      if(this.count>=this.settings.reps)this.ending??='target_reached';
+    }
+    if(!this.count&&!this.pending)this.clearStall('Waiting for a working rep.');
+    this.direction();
+    return fromHold?'held_accepted':'accept';
+  }
+  clearStall(reason){
+    if(this.stallAt===null)return;
+    this.stallAt=null;this.released=false;
+    this.event('stall_reset',reason);
+  }
+  monitor(m,flags){
+    if(this.ending)return;
+    this.metric=m;
+    const t=m.at;
+    if(!this.moved){
+      if(!this.anchor||m.raw.every(v=>Math.abs(v)<=100))this.anchor=m.pos;
+      else if(m.pos.some((p,i)=>Math.abs(p-this.anchor[i])>=50&&Math.abs(m.raw[i])>100)){
+        this.moved=true;this.event('motion','Cable movement detected.');
+        if(this.held&&t>=this.held.at&&t-this.held.at<=250){
+          const decision=this.receive(this.held.x,t,true);
+          this.event('rep_held','Early rep update · '+decision.replaceAll('_',' ')+'.');
+        }
+        this.held=null;
+      }
+    }
+    this.direction();
+    // Only DELOAD_OCCURRED feeds the Phoenix stall timer. A ROM crossing,
+    // DELOAD_WARN or the separate danger byte is never a stop by itself.
+    const deload=!!(flags&0x8000)&&t-this.lastDeload>2000;
+    if(deload)this.lastDeload=t;
+    if(this.rom<this.goal||(!this.count&&!this.pending)){
+      this.clearStall('Waiting for a working rep.');return;
+    }
+    const pos=Math.max(...m.pos),speed=Math.max(...m.vel.map(Math.abs));
+    if(deload&&!this.released){
+      this.stallAt??=t;this.released=true;
+      this.event('deload_timer','Trainer reported a cable release. Checking for movement.');
+    }
+    if(speed>100){this.clearStall('Cable movement resumed.');return}
+    if(pos<=100&&!this.released){this.clearStall('Cables returned to rest.');return}
+    if(this.stallAt===null&&speed<25&&pos>100){
+      this.stallAt=t;this.event('stall_timer','Low cable speed · five-second stall check started.');
+    }
+    // Use accepted monitor samples, never the clock or a rep packet in isolation.
+    if(this.stallAt!==null&&t-this.stallAt>=STALL_MS)
+      this.ending=this.released?'cable_released':'stall_failure';
+  }
 }
 
 // Local diagnostics only. No extra reads or writes on the trainer.
@@ -714,21 +1306,25 @@ const msSince=t=>Number.isFinite(t)?Math.max(0,Math.round(now()-t)):null;
 const shortError=e=>e?.message==='Trainer response timed out.'?'Timeout':String(e?.name||'Error').slice(0,35);
 function signalName(s){
   const out=[];
+  if(s.flags&4)out.push('above calibrated range');
+  if(s.flags&8)out.push('below calibrated range');
+  if(s.flags&16)out.push('range unloading active');
+  if(s.flags&32)out.push('spotter active');
   if(s.flags&0x40)out.push('deload warning');
   if(s.flags&0x8000)out.push('deload occurred');
   if(s.danger)out.push('danger '+s.danger);
   return out.join(', ');
 }
 function countersAt(r){
-  return r?.settings.mode==='regular'?{synced:r.synced,calibration:r.rom,working:r.count,target:r.settings.reps}:null;
+  return isSet(r?.settings.mode)?{synced:r.synced,calibration:r.rom,working:r.count,target:r.settings.reps}:null;
 }
 function sessionState(rig){
   const l=rig.link,r=rig.run;
   return {phase:rig.phase,connected:!!l?.device.gatt.connected,hidden:!!document.hidden,
-    elapsedMs:r?.begun?msSince(r.begun):null,writeAgeMs:r?.sent?msSince(r.sentAt):null,
+    elapsedMs:r?.begun!=null?msSince(r.begun):null,writeAgeMs:r?.sent?msSince(r.sentAt):null,
     cableAgeMs:msSince(l?.fresh),diagnosticsAgeMs:msSince(l?.diagAt),
     pendingRead:l?.pendingRead?{channel:l.pendingRead.channel,ageMs:msSince(l.pendingRead.start)}:null,
-    reps:countersAt(r),ergConfirmed:r?.settings.mode==='erg'?!!r.ack:null};
+    reps:countersAt(r),tracking:r?.tracker?.snapshot(),monitorMisses:l?.misses,ergConfirmed:r?.settings.mode==='erg'?!!r.ack:null};
 }
 function pushBounded(log,key,entry,limit,keep=0){
   const items=log[key];
@@ -736,7 +1332,7 @@ function pushBounded(log,key,entry,limit,keep=0){
   items.push(entry);
 }
 function validLog(d){
-  return d&&d.format==='liftline-log-1'&&['regular','erg'].includes(d.settings?.mode)&&
+  return d&&d.format==='liftline-log-1'&&['regular','custom','erg'].includes(d.settings?.mode)&&
     typeof d.startedAt==='string'&&Number.isFinite(Date.parse(d.startedAt))&&
     Array.isArray(d.events)&&d.events.every(e=>e&&typeof e.text==='string'&&Number.isFinite(e.ms))&&
     Array.isArray(d.cables)&&Array.isArray(d.repPackets)&&Array.isArray(d.modePackets);
@@ -756,21 +1352,26 @@ class SessionLog {
   }
   time(){return msSince(this.zero)}
   begin(rig){
-    this.active=null;this.failed=false;this.zero=now();this.prevRep='';this.prevMode='';
-    const r=rig.run,l=rig.link,c=l.caps,reg=r.settings.mode==='regular';
-    const settings=reg?{mode:'regular',liftKg:r.settings.lift,lowerKg:r.settings.lower,reps:r.settings.reps,
-      calibration:3,changeKg:r.settings.change,bandPercent:r.settings.band}:
+    this.active=null;this.failed=false;this.zero=now();this.prevRep='';this.prevMode='';this.prevFlags=0;this.prevDanger=0;
+    const r=rig.run,l=rig.link,c=l.caps,reg=isSet(r.settings.mode);
+    const input=r.settings;
+    const settings=input.mode==='custom'?{mode:'custom',opcode:'0x04',profile:input.profile,
+      preset:presets[input.profile].name,quickLoad:quickEnabled(input),loadKg:input.load,reps:input.reps,changeKg:input.change,
+      calibration:calGoal(input),total:calGoal(input)+input.reps,stopAtTop:input.stopAtTop,
+      autoMax:input.autoMax,params:input.params,changes:diffRows(input,limit(c.info))}:reg?{mode:'regular',liftKg:r.settings.lift,lowerKg:r.settings.lower,reps:r.settings.reps,
+      calibration:3,stopAtTop:!!r.settings.stopAtTop,changeKg:r.settings.change,bandPercent:r.settings.band}:
       {mode:'erg',drag:r.settings.drag,minutes:r.settings.minutes,reportedModuleVersion:c.module,
         moduleId:53,versionSent:hasRevision(c)?c.module:0,virtualBoatKg:ergBoat(c),replyTimeoutMs:ERG_REPLY_MS};
     this.active={format:'liftline-log-1',startedAt:new Date().toISOString(),settings,
       trainer:{hardware:c.info.hardware,firmware:c.info.firmware,reportedMaxKg:c.info.force,featureMask:c.info.flags},
       channels:{cable:l.polled?'read':'notification',repRead:l.pollReps,repNotify:l.repNotify,
         modeRead:c.pollModes,modeNotify:c.ack},
-      limitsMs:{cableFresh:FRESH,diagnosticsFresh:4600,repSync:12000},
+      trackingModel:reg?'Phoenix 1.1.4 / '+modeName(input.mode):'Erg',monitorFailureLimit:MAX_MISSES,
+      limitsMs:{monitorRead:MONITOR_TIMEOUT,...(reg?{stall:STALL_MS,deloadDebounce:2000}:{ergReply:ERG_REPLY_MS})},
       outcome:'pending',trigger:null,lastState:null,stopWrite:'not_sent',activeAtMs:null,
-      rawEncoding:'Little-endian hexadecimal. Relative times in ms from Start. Cable f is kg. p and v are decoded device position and velocity.',
+      rawEncoding:'Little-endian hexadecimal. Relative times in ms from Start. Cable f is kg. p and v are cm and cm/s. Range floats are cm. Calculated tracking positions are mm.',
       events:[],cables:[],repPackets:[],modePackets:[],trimmed:{events:0,cables:0,repPackets:0,modePackets:0},
-      totals:{cables:0,repeatedStamps:0,maxCableGapMs:0,repPackets:0,modePackets:0,markers:0}};
+      totals:{cables:0,filtered:0,repeatedStamps:0,maxCableGapMs:0,repPackets:0,modePackets:0,markers:0}};
     this.event('start','Start confirmed on this device.',sessionState(rig));
     if(l.data)this.cable(l,l.data,null,'before_start');
     if(l.lastDiag)this.event('diagnostics','Initial trainer diagnostics.',l.lastDiag);
@@ -779,32 +1380,34 @@ class SessionLog {
     const d=this.active;
     pushBounded(d,'events',{ms:this.time(),type,text,data},200,6);
   }
-  sent(bytes){
+  sent(bytes,caps){
     const d=this.active;
     d.commandHex=wire(bytes,120);
     if(d.settings.mode==='erg'){
+      if(caps)d.ergModule=ergReport(caps);
       d.settings.versionSent=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength).getUint16(6,true);
       const baseline=d.modePackets.at(-1);
       if(baseline?.decision==='before start')d.settings.reportedModuleVersion=baseline.reportedVersion;
     }
-    this.event('start_write',d.settings.mode==='regular'?'Sending Regular (0x4F).':'Sending Erg (0x7A).',
+    this.event('start_write',d.settings.mode==='custom'?'Sending Custom (0x04).':d.settings.mode==='regular'?'Sending Regular (0x4F).':'Sending Erg (0x7A).',
       {bytes:bytes.byteLength,hex:d.commandHex});
   }
   activated(rig){
     this.active.activeAtMs=this.time();
-    this.event('active',rig.run.settings.mode==='regular'?'Set timer started.':'Erg confirmed. Row timer started.',sessionState(rig));
+    this.event('active',isSet(rig.run.settings.mode)?'Set timer started.':'Erg confirmed. Row timer started.',sessionState(rig));
   }
   cable(l,s,raw,source){
     const d=this.active,t=d.totals;
     const before=source==='before_start',gap=before?null:msSince(l.fresh);
-    const duplicate=!before&&l.data?.stamp===s.stamp;
+    const duplicate=!before&&l.stamp===s.stamp;
     t.cables++;
     if(duplicate)t.repeatedStamps++;
     if(!before&&!duplicate)t.maxCableGapMs=Math.max(t.maxCableGapMs,gap||0);
     const row={ms:this.time(),source,stamp:s.stamp,gapMs:gap,duplicate,left:s.left,right:s.right,
       flags:s.flags,danger:s.danger,intensity:raw?.byteLength>=20?raw.getUint8(19):null,hex:wire(raw,20)};
     pushBounded(d,'cables',row,480,1);
-    if(!before&&(s.flags!==l.data?.flags||s.danger!==l.data?.danger)){
+    if(!before&&(s.flags!==this.prevFlags||s.danger!==this.prevDanger)){
+      this.prevFlags=s.flags;this.prevDanger=s.danger;
       const name=signalName(s);
       this.event('cable_flags',name?'Trainer signal · '+name:'Cable status changed.',{flags:s.flags,danger:s.danger});
     }
@@ -815,23 +1418,26 @@ class SessionLog {
   }
   rep(r,x,raw,source,decision){
     const d=this.active;
-    const u=i=>raw?.byteLength>=16?raw.getUint32(i,true):null;
-    const f=i=>raw?.byteLength>=16?raw.getFloat32(i,true):null;
-    const row={ms:this.time(),source,decision,previous:countersAt(r),received:{...x},
-      up:u(0),down:u(4),rangeTop:f(8),rangeBottom:f(12),bytes:raw?.byteLength,hex:wire(raw)};
+    const received={rom:x.rom,romTotal:x.romTotal,count:x.count,total:x.total};
+    const row={ms:this.time(),source,decision,previous:countersAt(r),received,
+      up:x.up,down:x.down,rangeTop:x.rangeTop,rangeBottom:x.rangeBottom,legacy:x.legacy,
+      bytes:raw?.byteLength,hex:wire(raw)};
     d.totals.repPackets++;
     pushBounded(d,'repPackets',row,300,3);
-    const key=[x.rom,x.romTotal,x.count,x.total,decision].join('/');
+    if(decision==='duplicate')return;
+    const tracker=r.tracker;
+    const key=[tracker.rom,tracker.count,decision].join('/');
     if(key!==this.prevRep){
-      const prefix=decision==='ignore'?'Ignored prior counter. ':decision==='reject'?'Unexpected counter. ':'';
-      this.event('rep',prefix+'Calibration '+x.rom+'/'+x.romTotal+' · Working '+x.count+'/'+x.total+'.',
-        {source,decision,previous:row.previous,received:row.received});
+      const text=decision==='accept'||decision==='baseline'?
+        'Calibration '+tracker.rom+'/'+tracker.goal+' · Working '+tracker.count+'/'+r.settings.reps+'.':
+        'Rep update · '+decision.replaceAll('_',' ')+'.';
+      this.event('rep',text,{source,decision,previous:row.previous,received});
       this.prevRep=key;
     }
   }
   mode(m,raw,source,decision,r){
     const d=this.active;
-    const row={ms:this.time(),source,decision,moduleId:m.id,result:m.result,reportedVersion:m.erg,
+    const row={ms:this.time(),source,decision,moduleId:m.id,result:m.result,reportedVersion:m.erg,transfer:m.transfer,
       sinceWriteMs:r?.sent?msSince(r.sentAt):null,bytes:raw?.byteLength,headerHex:wire(raw,16)};
     d.totals.modePackets++;
     pushBounded(d,'modePackets',row,100,2);
@@ -857,9 +1463,9 @@ class SessionLog {
     if(!d.trigger)d.trigger=detail;
     this.event('trigger',text,{code,source,...state});
   }
-  stopWrite(){
+  stopWrite(bytes){
     this.active.stopWrite='pending';
-    this.event('stop_write','Sending Stop (0x50).',{hex:wire(STOP())});
+    this.event('stop_write',bytes[0]===10?'Sending Reset (0x0A).':'Sending Stop (0x50).',{hex:wire(bytes)});
   }
   end(rig,outcome,text){
     const d=this.active;
@@ -907,11 +1513,42 @@ function explain(e) {
   if(e?.name==='NetworkError')return 'Bluetooth link failed. Check power, move closer and close other trainer apps.';
   return String(e?.message||'Could not read the trainer.').slice(0,180);
 }
+// Browser counterpart of Phoenix's pending trainer-stop record. It survives
+// a reload, including loss of the GATT connection during the Stop write.
+const ARM_KEY='liftline.pendingStop.v1';
+function pendingStop(){
+  const raw=window.localStorage.getItem(ARM_KEY);
+  if(!raw)return null;
+  const state=JSON.parse(raw);
+  if(!state?.id)throw Error('Could not read the saved trainer state.');
+  return state;
+}
 class Rig {
   constructor(update) {
     this.update=update; this.phase='offline'; this.message=''; this.alert=false;
     this.log=new SessionLog();
     this.link=null; this.run=null; this.last=null; this.atRisk=false; this.riskDevice=null;
+    this.refreshRisk();
+  }
+  refreshRisk(){
+    if(this.run||this.phase==='stopping')return;
+    try{
+      const state=pendingStop();
+      this.storageIssue='';this.riskDevice=state?.id||null;this.riskMode=state?.mode||null;
+      this.atRisk=!!state&&!state.review;
+      this.reviewStop=!!state?.review;
+      if(this.atRisk)this.message=riskText;
+      else if(this.message===riskText){this.message='';this.alert=false}
+    }catch{this.storageIssue='Allow browser storage to keep the trainer recovery record.'}
+  }
+  verifyUnloaded(){
+    const id=this.link?.device.id;
+    if(!this.reviewStop||!id||this.run||this.phase!=='ready')return;
+    try{
+      const state=pendingStop();
+      if(state?.review&&state.id===id)window.localStorage.removeItem(ARM_KEY);
+      this.refreshRisk();this.say(this.reviewStop?'Reconnect the same trainer to verify unloading.':'');
+    }catch{this.say('Could not record the recovery check.',true)}
   }
   get engaged() {return !!this.run}
   get live() {const l=this.link;return l&&l.valid&&now()-l.fresh<FRESH?l.data:null}
@@ -923,7 +1560,7 @@ class Rig {
       this.log.record('trigger',this,'bluetooth_disconnected','Bluetooth disconnected during the session.','bluetooth');
       this.log.record('end',this,'disconnected',this.atRisk?'Connection lost. Stop unconfirmed.':'Connection lost before start.');
     }
-    if(this.atRisk&&l?.device?.id)this.riskDevice=l.device.id;
+    if(this.atRisk&&!this.riskDevice&&l?.device?.id)this.riskDevice=l.device.id;
     this.link=null;this.phase='offline';this.run=null;
     if(l) {
       for(const off of l.remove)off();
@@ -934,15 +1571,16 @@ class Rig {
   disconnect(){if(!this.run&&this.phase==='ready')this.detach('Disconnected.')}
   async connect(){
     if(this.phase!=='offline')return;
+    this.refreshRisk();
     const problem=available();if(problem)return this.say(problem,true);
     this.phase='pairing';this.say('Choose your Vitruvian Trainer+ in the Bluetooth list.');
     let l;
     try {
       const device=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:[UUID.service]});
-      if(this.atRisk&&this.riskDevice&&this.riskDevice!==device.id)throw Error('Select the same trainer to retry Stop.');
+      if(this.riskDevice&&this.riskDevice!==device.id)throw Error('Select the same trainer to retry Stop.');
       this.say('Reading trainer status…');
       l=this.link={device,remove:[],ch:{},caps:{},data:null,valid:false,fresh:-Infinity,diagAt:-Infinity,
-        diagError:'',sensorError:'',stable:0,pending:null,sampleAt:-Infinity,repAt:-Infinity,polled:false};
+        diagError:'',filter:new MonitorFilter(),misses:0,watchAt:now(),pending:null,sampleAt:-Infinity,repAt:-Infinity,polled:false};
       const current=()=>{if(this.link!==l)throw Error('Link closed.')};
       const listen=(where,what,fn)=>{
         const listener=e=>{if(this.link===l)fn(e)};
@@ -958,7 +1596,7 @@ class Rig {
       for(const [key,uuid] of Object.entries(UUID))l.ch[key]=chars.find(c=>c.uuid===uuid);
       const h=l.ch,c=l.caps;
       if(!h.cmd?.properties.write||!h.cmd.writeValueWithResponse||
-        !h.sample||!h.diag?.properties.read)throw Error('Required Trainer+ Bluetooth controls are unavailable.');
+        !h.sample)throw Error('Required Trainer+ Bluetooth controls are unavailable.');
       const read=async(key,parse)=>{current();const value=await timed(h[key].readValue());current();return parse(value)};
       // Metadata is still useful for Regular, diagnostics and the boat parameter.
       // An unavailable version must not prevent an Erg request.
@@ -969,12 +1607,19 @@ class Rig {
         c.info=version(raw);
       }catch{current()}
       if(c.info.force===0)c.info.force=null;
-      const diag=await read('diag',d=>d);
-      this.onDiag(l,diagnostics(diag),diag);
+      if(h.diag?.properties.read){
+        const diag=await read('diag',d=>d);
+        this.onDiag(l,diagnostics(diag),diag);
+      }
       c.allowed=null;c.module=null;
       if(h.access?.properties.read)try{c.allowed=await read('access',access)}
       catch(e){current();if(e?.name==='SecurityError'||e?.name==='NotAllowedError')c.allowed=false}
-      if(h.modes?.properties.read)try{c.module=(await read('modes',modes)).erg}catch{current()}
+      c.modeChannel={present:!!h.modes,readable:!!h.modes?.properties.read,
+        canNotify:!!(h.modes?.properties.notify||h.modes?.properties.indicate)};
+      if(c.modeChannel.readable)try{
+        const raw=await read('modes',d=>d);
+        this.onMode(l,modes(raw),true,raw);
+      }catch(e){current();c.modeIssue=inventoryError(e)}
       const notify=async(key,process)=>{
         current();
         const prop=h[key]?.properties;
@@ -983,8 +1628,9 @@ class Rig {
         current();
         listen(h[key],'characteristicvaluechanged',ev=>{
           try{process(ev.target.value)}catch(e){
+            if(key==='modes')c.modeIssue=inventoryError(e);
             this.log.record('error',key,'notification',e,ev.target.value);
-            this.fail(l,'Invalid '+key+' data.','invalid_'+key);
+            if(key==='sample')this.miss(l);
           }
         });
         return true;
@@ -992,13 +1638,13 @@ class Rig {
       c.ack=await notify('modes',d=>this.onMode(l,modes(d),false,d));
       c.pollModes=!c.ack&&!!h.modes?.properties.read;
       l.pollReps=!!h.reps?.properties.read;
-      l.repNotify=await notify('reps',d=>{if(this.run?.settings.mode==='regular')
+      l.repNotify=await notify('reps',d=>{if(isSet(this.run?.settings.mode))
         this.onReps(l,reps(d),d,l.pendingRead?.channel==='reps'?'event_during_read':'notification')});
       c.hasReps=l.repNotify||l.pollReps;
       l.polled=!!h.sample.properties.read;
       if(l.polled)this.onSample(l,await read('sample',sample));
       else if(!await notify('sample',d=>this.onSample(l,sample(d),d,'notification')))throw Error('Live readings are unavailable.');
-      current();
+      current();l.watchAt=now();this.refreshRisk();
       this.phase='ready'; this.say(this.atRisk?riskText:'',this.atRisk);
       this.tick();
     }catch(e) {
@@ -1011,28 +1657,56 @@ class Rig {
     l.diagAt=now();l.diagError=flags.length?'Trainer fault reported. Check the Vitruvian app.':'';
     if(l.diagError&&this.run)this.stop(l.diagError,'trainer_fault','trainer');
   }
+  miss(l){
+    if(this.link!==l)return;
+    l.watchAt=now();l.misses++;
+    if(!this.run||this.phase!=='active')return;
+    this.log.record('event','monitor_miss','Cable read failed · '+l.misses+' of '+MAX_MISSES+'.');
+    if(l.misses>=MAX_MISSES)this.stop('Five consecutive cable reads failed.','monitor_failed','bluetooth');
+  }
   onSample(l,a,raw,source='read'){
-    const t=now();
-    if(this.run)this.log.record('cable',l,a,raw,source);
-    if(l.data&&a.stamp===l.data.stamp)return;
-    const fresh=l.data&&t-l.fresh<FRESH&&((a.stamp-l.data.stamp)>>>0)<0x80000000;
-    if(l.data&&!fresh&&this.run)this.stop('Trainer readings were interrupted.',
-      t-l.fresh>=FRESH?'cable_gap':'cable_timestamp_reversed');
-    l.valid=!!fresh;l.fresh=t;l.data=a;
-    // The danger byte is telemetry. Deload bits are in a separate status word.
-    const r=this.run;
-    const deload=!!(a.flags&0x8040);
-    const forceError=[a.left,a.right].some(x=>!within(x.f,-2,(l.caps.info.force??MAX)+5));
-    l.sensorError=forceError?'Unexpected force reading.':deload?'Trainer reported a deload signal. Check the trainer.':'';
-    if(r&&a.danger)r.lastDanger={value:a.danger,at:t};
-    // Preserve the unloaded, clear readings required before a new start.
-    const settled=!a.danger&&!l.sensorError&&[a.left,a.right].every(x=>Math.abs(x.v)<5&&Math.abs(x.f)<=2.5);
-    l.stable=settled?(fresh?l.stable+1:1):0;
-    if(r&&l.sensorError)this.stop(l.sensorError,forceError?'force_out_of_range':'trainer_safety_signal','trainer');
+    if(l!==this.link)return;
+    const t=now(),r=this.run;
+    if(r)this.log.record('cable',l,a,raw,source);
+    // Successful reads reset the transport failure counter. Duplicate and
+    // out-of-order frames must not advance a movement or stall calculation.
+    l.misses=0;l.watchAt=t;
+    if(l.stamp===a.stamp)return;
+    if(l.stamp!=null&&((a.stamp-l.stamp)>>>0)>0x7fffffff){
+      // If the trainer's clock restarted, resume on a second increasing
+      // reading from the new epoch. Unsigned subtraction covers normal wrap.
+      const prev=l.earlier;
+      l.earlier=a.stamp;
+      if(prev==null||a.stamp<=prev)return;
+    }
+    l.earlier=null;
+    l.stamp=a.stamp;
+    const m=l.filter.take(a,t);
+    if(!m){
+      if(r&&this.log.active)this.log.active.totals.filtered++;
+      return;
+    }
+    l.valid=true;l.fresh=t;l.data=a;
+    if(!r||this.phase!=='active')return;
+    if(a.danger)r.lastDanger={value:a.danger,at:t};
+    if(!r.tracker)return;
+    r.tracker.monitor(m,a.flags);
+    this.syncTracker(r);
+  }
+  syncTracker(r){
+    if(this.run!==r||this.phase!=='active')return;
+    const tracker=r.tracker;
+    r.synced=tracker.synced;r.rom=tracker.rom;r.count=tracker.count;
+    const code=tracker.ending;
+    if(!code)return;
+    const reasons={target_top:'Final rep reached the top.',target_reached:'Rep target reached.',
+      stall_failure:'Movement stalled for five seconds.',cable_released:'Cable release followed by five seconds without resumed movement.'};
+    this.stop(reasons[code],code,'controller');
   }
   onMode(l,m,polled=false,raw){
+    if(this.link!==l)return;
     const r=this.run;
-    l.caps.module=m.erg;
+    rememberMode(l.caps,m,polled?'read':'notification');
     if(!r||r.settings.mode!=='erg'||!r.sent||!['starting','active'].includes(this.phase))return;
     // An unchanged status read could be the last row. Only a live notification
     // or a change since the pre-write read can confirm this one.
@@ -1048,76 +1722,66 @@ class Rig {
   }
   onReps(l,x,raw,source='read'){
     const r=this.run;
-    if(!r||!r.sent||r.settings.mode!=='regular'||!['starting','active'].includes(this.phase))return;
-    const log=decision=>this.log.record('rep',r,x,raw,source,decision);
-    // Require a reset for this set. A saved counter from the last set must never end the new one.
-    if(x.total!==r.settings.reps||x.romTotal!==3||x.rom>3||x.count>x.total) {
-      log(r.synced?'reject':'ignore');
-      if(r.synced)return this.stop('Rep settings changed unexpectedly.',
-        x.total!==r.settings.reps?'working_target_changed':x.romTotal!==3?'calibration_target_changed':'rep_out_of_range');
-      return;
-    }
-    if(!r.synced){
-      if(x.count!==0||x.rom>1){log('ignore');return}
-      this.log.record('event','rep_sync','Matched a fresh rep counter.',{source});
-      r.synced=true;
-    }
-    if(x.rom<r.rom||x.count<r.count||x.count>r.count+1||(x.count&&x.rom<3)){
-      log('reject');
-      return this.stop('Unexpected rep counter change.',x.rom<r.rom?'calibration_reversed':
-        x.count<r.count?'working_reversed':x.count>r.count+1?'working_jump':'work_before_calibration');
-    }
-    log('accept');
-    r.rom=x.rom;r.count=x.count;
-    if(r.count===x.total)this.stop('Rep target reached.','target_reached');
+    if(this.link!==l||!r?.tracker||!r.sent||this.phase!=='active')return;
+    if(source==='notification')l.repAt=now();
+    const decision=r.tracker.receive(x,now());
+    this.log.record('rep',r,x,raw,source,decision);
+    this.syncTracker(r);
   }
   health(){
     const l=this.link;
     if(!l?.device.gatt.connected)return 'Bluetooth disconnected.';
-    if(l.sensorError||l.diagError)return l.sensorError||l.diagError;
-    if(!this.live)return 'Waiting for fresh cable readings.';
-    if(now()-l.diagAt>4600)return 'Waiting for trainer diagnostics.';
+    if(l.diagError)return l.diagError;
+    if(!l.data)return 'Waiting for the first cable reading.';
+    if(l.misses>=MAX_MISSES)return 'Waiting for the trainer monitor to recover.';
+    if(document.hidden)return 'Keep Liftline visible.';
     return '';
   }
   blocked(s){
     const l=this.link;
     if(!l||this.phase!=='ready')return 'Connect the trainer first.';
     if(this.atRisk)return riskText;
-    return compatibility(s.mode,l.caps)||settingsError(s,limit(l.caps.info))||this.health()||
-      (l.data?.danger?'Trainer reports danger = '+l.data.danger+'. Check the trainer before starting.':'')||
-      (l.stable<3?'Hold both cables still and unloaded.':'')||(document.hidden?'Keep Liftline visible.':'');
+    if(this.reviewStop)return 'Verify the recovered trainer is unloaded before starting.';
+    return this.storageIssue||compatibility(s.mode,l.caps)||settingsError(s,limit(l.caps.info))||this.health();
   }
   async start(settings){
     if(this.phase!=='ready'||this.run)return;
+    this.refreshRisk();
     const err=this.blocked(settings);if(err)return this.say(err,true);
     const l=this.link;
-    const r=this.run={settings:Object.freeze({...settings}),sent:false,ack:false,written:false,rom:0,count:0,
-      synced:false,begun:0,before:null,modeAt:-Infinity};
+    const reviewed=Object.freeze({...prepareSet(settings)});
+    const r=this.run={settings:reviewed,sent:false,ack:false,written:false,rom:0,count:0,
+      synced:false,begun:null,before:null,modeAt:-Infinity,
+      tracker:isSet(settings.mode)?new RepTracker(reviewed,(...args)=>this.log.record('event',...args)):null};
     this.log.record('begin',this);
     this.phase='starting';this.last=null;this.say('Checking the trainer…');
     // Allow at most one in-flight read. Cancel the start if anything changes while waiting for it.
     try{
-      if(l.pending)await timed(l.pending,800);
+      if(l.pending)await l.pending.catch(()=>{});
       if(this.run!==r||this.phase!=='starting'||this.link!==l)return;
       if(settings.mode==='erg'&&l.caps.pollModes){
         // A read-only characteristic has no event to establish freshness.
         // A failed metadata read must not veto the write.
         const baseline=l.pending=timed(Promise.resolve().then(()=>l.ch.modes.readValue()),650);
         try{
-          const raw=await baseline;r.before=modes(raw);l.caps.module=r.before.erg;
+          const raw=await baseline;r.before=modes(raw);rememberMode(l.caps,r.before,'read');
           this.log.record('mode',r.before,raw,'read','before start',r);
-        }catch(e){r.before=null;this.log.record('error','modes','baseline',e)}
+        }catch(e){r.before=null;l.caps.modeIssue=inventoryError(e);this.log.record('error','modes','baseline',e)}
         finally{if(l.pending===baseline)l.pending=null}
         if(this.run!==r||this.phase!=='starting'||this.link!==l)return;
       }
-      const fail=this.health()||((document.hidden||l.stable<3)?'Start cancelled. Keep the trainer still and the page visible.':'');
+      const fail=this.health();
       if(fail)throw Error(fail);
       const bytes=packet(r.settings,l.caps);
-      this.log.record('sent',bytes);
-      r.sent=true;r.sentAt=now();l.stable=0;
+      if(pendingStop())throw Error('A previous set needs a recovery stop.');
+      if(!l.device.id)throw Error('No trainer identifier available for recovery.');
+      try{window.localStorage.setItem(ARM_KEY,JSON.stringify({id:l.device.id,mode:r.settings.mode,armedAt:Date.now()}))}
+      catch{throw Error('Could not save the trainer recovery record. Free browser storage before starting.')}
+      this.log.record('sent',bytes,l.caps);
+      r.sent=true;r.sentAt=now();this.riskMode=r.settings.mode;
       const write=l.pending=l.ch.cmd.writeValueWithResponse(bytes);
       this.say(settings.mode==='erg'?'Sending Erg command…':'Sending set…');
-      try{await timed(write,2100)}finally{if(l.pending===write)l.pending=null}
+      try{await timed(write,isSet(settings.mode)?5000:2100)}finally{if(l.pending===write)l.pending=null}
       if(this.run===r)this.log.record('event','start_ack','Bluetooth acknowledged the start write.',{afterMs:msSince(r.sentAt)});
       if(this.run!==r||this.phase!=='starting')return;
       r.written=true;
@@ -1130,36 +1794,54 @@ class Rig {
       else {
         this.log.record('trigger',this,'start_failed','Start cancelled before the command was sent.','controller');
         this.log.record('end',this,'start_failed','No start command sent.');
-        this.run=null;this.phase='ready';this.say(explain(e),true);
+        this.run=null;this.phase='ready';this.refreshRisk();this.say(explain(e),true);
       }
     }
   }
   activate(r){
     if(!r.written||this.phase!=='starting'||this.run!==r||(!r.ack&&r.settings.mode==='erg'))return;
-    if(document.hidden||this.health())return this.stop('Start interrupted.',document.hidden?'page_hidden':'health_at_start');
-    this.phase='active';r.begun=now();this.log.record('activated',this);this.say();
+    if(document.hidden)return this.stop('Page hidden.','page_hidden','browser');
+    const l=this.link;
+    if(!l?.device.gatt.connected)return this.detach('Bluetooth disconnected.',true);
+    if(l.diagError)return this.stop(l.diagError,'trainer_fault','trainer');
+    this.phase='active';r.begun=now();l.watchAt=now();l.misses=0;
+    l.filter=new MonitorFilter();l.repAt=-Infinity;
+    if(r.tracker)r.tracker.baseline(this.live);
+    this.log.record('activated',this);this.say();
   }
   async stop(reason='',code=reason?'controller_stop':'stop_button',source=reason?'controller':'user'){
     const l=this.link, r=this.run;
     if(!l||this.phase==='pairing'||this.phase==='stopping'||(this.phase==='uncertain'&&reason)||(!r&&!this.atRisk))return;
+    const recovery=this.atRisk&&!!this.riskDevice;
+    if(recovery&&this.riskDevice!==l.device.id)return this.say('Reconnect the same trainer to retry Stop.',true);
     this.log.record('trigger',this,code,reason||(this.atRisk?'Stop retried.':'Manual stop requested.'),source);
     if(r&&!r.sent){
       this.log.record('end',this,'cancelled','Start cancelled before sending.');
       this.run=null;this.phase='ready';return this.say('Start cancelled.');
     }
-    this.phase='stopping';this.atRisk=true;
+    // A recovery or second Stop must follow the last written mode even if
+    // the visible tab has since changed or this page has been reloaded.
+    const stopMode=r?.settings.mode||this.riskMode||l.stoppedMode;
+    const stopBytes=STOP(stopMode);
+    this.phase='stopping';this.atRisk=true;this.riskDevice=l.device.id;this.riskMode=stopMode;
     this.say('Sending stop…');
     const finished=now();
     try{
       if(l.pending){try{await timed(l.pending,550)}catch{}}
       if(l!==this.link)return;
-      this.log.record('stopWrite');
-      await timed(l.ch.cmd.writeValueWithResponse(STOP()),1900);
+      this.log.record('stopWrite',stopBytes);
+      await timed(l.ch.cmd.writeValueWithResponse(stopBytes),5000);
       if(l!==this.link)return;
+      if(!l.device.gatt.connected)return this.detach('Bluetooth disconnected.',true);
+      const arm=pendingStop();
+      if(arm&&arm.id===l.device.id){
+        if(recovery)window.localStorage.setItem(ARM_KEY,JSON.stringify({...arm,review:true}));
+        else window.localStorage.removeItem(ARM_KEY);
+      }
       this.log.record('end',this,'stop_ack','Bluetooth acknowledged the Stop write.');
-      if(r?.begun)this.last={settings:r.settings,elapsed:Math.floor((finished-r.begun)/1000),count:r.count,rom:r.rom,synced:r.synced};
-      this.run=null;this.phase='ready';this.atRisk=false;this.riskDevice=null;l.stable=0;l.stopped=true;
-      this.say((reason?reason+' ':'')+'Stop sent. Check both cables are unloaded.',!!reason&&!['Time reached.','Rep target reached.'].includes(reason));
+      if(r?.begun!=null)this.last={tracking:r.tracker?.snapshot(),settings:r.settings,elapsed:Math.floor((finished-r.begun)/1000),count:r.count,rom:r.rom,synced:r.synced};
+      this.run=null;this.phase='ready';this.atRisk=false;this.riskDevice=null;l.stopped=true;l.stoppedMode=stopMode;this.refreshRisk();
+      this.say((reason?reason+' ':'')+'Stop sent. Check both cables are unloaded.',!!reason&&!['time_reached','target_reached','target_top'].includes(code));
     }catch(e){
       if(l!==this.link)return;
       this.log.record('error','stop','write',e);
@@ -1167,16 +1849,12 @@ class Rig {
       this.phase='uncertain';this.say(riskText,true);
     }
   }
-  fail(l,why,code){
-    if(this.link!==l)return;
-    if(this.run&&this.phase!=='uncertain')this.stop(why,code,'bluetooth');
-    else if(this.phase==='ready'){l.valid=false;l.stable=0;this.say(why+' Check the trainer and reconnect.',true)}
-  }
   poll(l,key){
     let raw;
+    l.lastRead=key;
     l.pendingRead={channel:key,start:now()};
     const p=l.pending=(async()=>{
-      const d=await timed(l.ch[key].readValue(),1600);
+      const d=await timed(l.ch[key].readValue(),key==='sample'?MONITOR_TIMEOUT:1600);
       raw=d;
       if(this.link!==l)return;
       if(key==='sample')this.onSample(l,sample(d),d);
@@ -1187,8 +1865,8 @@ class Rig {
     p.catch(e=>{
       if(l!==this.link)return;
       this.log.record('error',key,'read',e,raw);
-      if(key==='diag')l.diagAt=-Infinity;
-      this.fail(l,'Could not read '+(key==='sample'?'the cables':key)+'.',key+'_read_failed');
+      if(key==='modes')l.caps.modeIssue=inventoryError(e);
+      if(key==='sample')this.miss(l);
     }).finally(()=>{if(l.pending===p){l.pending=null;l.pendingRead=null}});
   }
   tick(){
@@ -1197,24 +1875,29 @@ class Rig {
     if(!l.device.gatt.connected)return this.detach('Bluetooth disconnected.',true);
     if(r){
       if(document.hidden)return this.stop('Page hidden.','page_hidden','browser');
-      const err=this.health();if(err)return this.stop(err,l.sensorError?'sensor_error':l.diagError?'trainer_fault':!this.live?'stale_cables':'stale_diagnostics');
-      if(this.phase==='starting'&&r.sent&&t-r.sentAt>=ERG_REPLY_MS)
-        return this.stop(r.settings.mode==='erg'&&r.written?'Erg command sent. No confirmation within 3 seconds.':'Start timed out.',
-          r.settings.mode==='erg'&&r.written?'erg_timeout':'start_timeout');
+      if(this.phase==='starting'&&r.sent&&r.settings.mode==='erg'&&t-r.sentAt>=ERG_REPLY_MS)
+        return this.stop(r.written?'Erg command sent. No confirmation within 3 seconds.':'Start timed out.',
+          r.written?'erg_timeout':'start_timeout');
       if(this.phase==='active'){
         if(r.settings.mode==='erg'&&t-r.begun>=r.settings.minutes*60000)return this.stop('Time reached.','time_reached');
-        if(r.settings.mode==='regular'&&!r.synced&&t-r.begun>12000)return this.stop('No matching rep counter.','rep_sync_timeout');
+        if(!l.polled&&t-l.watchAt>=MONITOR_TIMEOUT)this.miss(l);
       }
     }
-    if(l.pending||this.phase==='uncertain'||(this.phase==='starting'&&!r?.written))return;
-    if(t-l.diagAt>=1900&&t-(l.checkAt??-Infinity)>1000){l.checkAt=t;this.poll(l,'diag')}
-    else if(this.phase==='starting'&&r?.before&&t-r.modeAt>=300){
-      r.modeAt=t;this.poll(l,'modes');
+    if(l.pending||this.phase==='stopping'||(this.phase==='starting'&&!r?.written))return;
+    if(this.phase==='starting'&&r?.before&&t-r.modeAt>=300){
+      r.modeAt=t;return this.poll(l,'modes');
     }
-    else if(r?.settings.mode==='regular'&&l.pollReps&&t-l.repAt>=(l.repNotify?700:230)){
-      l.repAt=t;this.poll(l,'reps');
-    }else if(l.polled&&t-l.sampleAt>=(r?75:220)){
+    // Interleave cable data with overdue diagnostics and rep fallback reads.
+    // Even a slow secondary read must leave room for a monitor reading.
+    const sampleDue=l.polled&&t-l.sampleAt>=(r?30:220);
+    const diagDue=l.ch.diag?.properties.read?(l.checkAt??l.diagAt)+500:Infinity;
+    const repDue=isSet(r?.settings.mode)&&l.pollReps?l.repAt+(l.repNotify?700:230):Infinity;
+    if(sampleDue&&(l.lastRead!=='sample'||Math.min(diagDue,repDue)>t)){
       l.sampleAt=t;this.poll(l,'sample');
+    }else if(diagDue<=t&&diagDue<=repDue){
+      l.checkAt=t;this.poll(l,'diag');
+    }else if(repDue<=t){
+      l.repAt=t;this.poll(l,'reps');
     }
   }
 }
@@ -1228,7 +1911,12 @@ function causeText(d){
   if(!t)return 'The page stopped recording before a stop reason was available.';
   const last=t.lastRep,prev=last?.previous,x=last?.received;
   switch(t.code){
-    case 'working_jump':return 'The working counter jumped from '+prev?.working+' to '+x?.count+'. Liftline stops if a single update adds more than one rep.';
+    case 'target_top':return 'The trainer reported the top of the final working rep. Finish at top was selected.';
+    case 'monitor_failed':return 'Liftline requested Stop after five consecutive missed cable readings.';
+    case 'stall_failure':return 'The five-second stall timer expired while the cables were extended. See the timeline for movement and timer resets.';
+    case 'cable_released':return 'The trainer reported a deload during a five-second stall check. No movement or completed rep cleared the timer.';
+    // Earlier saved sessions can contain stops that no longer apply.
+    case 'working_jump':return 'The working counter jumped from '+prev?.working+' to '+x?.count+'. That version stopped on a jump of more than one rep.';
     case 'working_reversed':return 'The working counter dropped from '+prev?.working+' to '+x?.count+'.';
     case 'calibration_reversed':return 'The calibration counter dropped from '+prev?.calibration+' to '+x?.rom+'.';
     case 'work_before_calibration':return 'The trainer reported a working rep with only '+x?.rom+' of 3 calibration reps recorded.';
@@ -1250,24 +1938,50 @@ function causeText(d){
     case 'page_hidden':case 'pagehide':return 'The browser hid the training page. Liftline requested Stop.';
     case 'bluetooth_disconnected':return 'The Bluetooth connection dropped. Liftline could no longer verify the trainer state.';
     case 'stop_button':case 'escape':return (t.code==='escape'?'Escape was pressed.':'Stop was tapped.')+' If resistance dropped earlier, the cable readings may help explain it.';
-    case 'erg_timeout':return 'The Erg write succeeded, but no fresh confirmation came from module 53 within 3 seconds.';
+    case 'erg_rejected':
+      if(t.lastMode?.result===2)return 'Trainer reply 2. The Vitruvian app would try transferring the module again. Liftline sent no program and requested Stop.';
+      if(t.lastMode?.result===4)return 'Trainer reply 4. The Vitruvian app would recheck access. Liftline requested Stop.';
+      return t.text;
+    case 'erg_timeout':
+      if(d.channels?.modeRead===false&&d.channels?.modeNotify===false)
+        return 'Bluetooth accepted the write. No mode reply channel was available, so Liftline requested Stop after 3 seconds. The trainer’s response is unknown.';
+      if(d.ergModule?.issue)return d.ergModule.issue+'. No fresh Erg confirmation arrived within 3 seconds.';
+      return 'The Erg write succeeded, but no fresh confirmation came from module 53 within 3 seconds.';
     default:return t.text;
   }
 }
+function rangeText(side){
+  if(!side||side.bottomMm==null&&side.topMm==null)return '—';
+  const coord=n=>Number.isFinite(n)?Math.round(n):'–';
+  return coord(side.bottomMm)+' / '+coord(side.topMm)+' mm';
+}
 function logSummary(d){
-  const t=d.trigger||d.lastState,reg=d.settings.mode==='regular';
+  const t=d.trigger||d.lastState,reg=isSet(d.settings.mode),custom=d.settings.mode==='custom';
   const sec=t?.elapsedMs??t?.ms??d.endedAtMs;
-  const title=reg?'Regular · '+(t?.reps?.synced?t.reps.working:'—')+' / '+d.settings.reps+' working reps':
+  const title=reg?(custom?'Custom · '+d.settings.preset:'Regular')+' · '+(t?.reps?.synced?t.reps.working:'—')+' / '+d.settings.reps+' working reps':
     'Erg · Drag '+d.settings.drag+' · '+d.settings.minutes+' min';
   const state={acknowledged:'Bluetooth acknowledged the Stop write. Verify unloading at the trainer.',
     not_sent:'No Stop write recorded.',pending:'Stop requested. No result recorded.',unconfirmed:'Stop unconfirmed. Check the trainer directly.'};
   const rows=[['Time to trigger',displaySeconds(sec)]];
   if(reg){
-    rows.push(['Lift / lower',fmt(d.settings.liftKg)+' / '+fmt(d.settings.lowerKg)+' kg'],
-      ['Calibration',(t?.reps?.synced?t.reps.calibration:'—')+' / 3'],
+    if(t?.tracking){
+      rows.push(['Finish at',d.settings.stopAtTop?'Top':'Bottom'],
+        ['Rep status',t.tracking.pending?'Pending at top':t.tracking.phase],
+        ['Left bottom / top',rangeText(t.tracking.left)],['Right bottom / top',rangeText(t.tracking.right)]);
+      if(t.tracking.stallMs!=null)rows.push(['Stall check',displaySeconds(t.tracking.stallMs)]);
+    }
+    if(custom){
+      rows.push(['Profile',d.settings.preset+(d.settings.quickLoad?' · Quick load':'')],
+        ['Target / change',kg(d.settings.loadKg)+' / '+signed(d.settings.changeKg)+' kg'],
+        ['Min / max',d.settings.params.forceMin+' / '+d.settings.params.forceMax+' kg'],
+        ['BLE','0x04 · 96 bytes'],...(d.settings.changes||[]));
+    }else rows.push(['Lift / lower',fmt(d.settings.liftKg)+' / '+fmt(d.settings.lowerKg)+' kg']);
+    rows.push(
+      ['Calibration',(t?.reps?.synced?t.reps.calibration:'—')+' / '+(t?.tracking?.calibrationTarget??d.settings.calibration??3)],
       ['Last counter',t?.lastRep?.received?t.lastRep.received.count+' / '+t.lastRep.received.total:'None']);
   }else{
     const m=t?.lastMode;
+    if(d.ergModule)rows.push(['IMODE',d.ergModule.support],['Module 53',d.ergModule.moduleText],['Reply channel',d.ergModule.reply]);
     rows.push(['Module version',d.settings.versionSent+(d.settings.reportedModuleVersion==null?' (fallback)':'')],
       ['Erg confirmed',t?.ergConfirmed?'Yes':'No'],
       ['Last reply',m?m.decision+' · '+m.result:'None']);
@@ -1289,7 +2003,7 @@ function renderLogControls(phase,busy){
   setText('viewLog',recovery?'Download log':'View log');
   const marks=logs.active?.totals?.markers||0;
   const label=recording?(marks?'Issue marked · '+marks:'Recording session'):
-    (latest?.settings?.mode==='regular'?'Regular':'Erg')+' · '+(logs.storageOK?'Latest log':'Log in memory');
+    modeName(latest?.settings?.mode)+' · '+(logs.storageOK?'Latest log':'Log in memory');
   setText('logStatus',logs.failed?'Logging interrupted':label);
   if($('logs').open&&busy&&phase!=='offline')$('logs').close();
   // On a phone the controls reappear above the monitor as the set ends.
@@ -1379,6 +2093,386 @@ function bindLogs(){
   });
 }
 
+const customDefaults={load:4,customReps:8,customChange:0};
+const tuneGroups=[...new Set(fields.map(f=>f.group))];
+const tuneInput=key=>$('cp_'+key);
+let customTop=false,priorSpeed=null,editorState='',problemTarget=null;
+function readCustom(){
+  const params=Object.fromEntries(fields.map(f=>[f.key,tuneInput(f.key).valueAsNumber]));
+  const load=$('load').valueAsNumber;
+  const autoMax=$('autoForce').checked;
+  if(autoMax)params.forceMax=defaultForceMax(load,maxKg());
+  return {mode:'custom',profile:$('profile').value,stopAtTop:customTop,load,
+    reps:$('customReps').valueAsNumber,change:$('customChange').valueAsNumber,autoMax,params};
+}
+function restoreTuning(group){
+  if(rig.engaged)return;
+  const base=baseParams($('profile').value,$('load').valueAsNumber,maxKg());
+  if(!group||group==='force')$('autoForce').checked=true;
+  if(!group||group==='ramps')priorSpeed=null;
+  for(const f of fields){
+    if(!group||f.group===group)tuneInput(f.key).value=String(base[f.key]);
+  }
+  editorState='';
+}
+function resetCustom(all){
+  if(all)$('profile').value='old';
+  for(const [key,value] of Object.entries(customDefaults))setNum(key,value);
+  customTop=false;restoreTuning();
+  for(const id of tuneGroups)$('group_'+id).open=false;
+  $('previewCard').open=false;
+}
+function profileTitle(s){
+  const name=presets[s.profile]?.name||'Custom';
+  return name+(quickEnabled(s)?' · Quick load':'');
+}
+function customRows(s){
+  const last=Number((s.load+s.change*(s.reps-1)).toFixed(4));
+  return [['Starting profile',profileTitle(s)],['Target',kg(s.load)+' per cable'],
+    ['Calibration / work',calGoal(s)+' / '+s.reps],['Finish last rep',s.stopAtTop?'Top':'Bottom'],
+    ['Change per rep',signed(s.change)+' kg'],['Last planned rep',last+' kg'],
+    ['Force min / max',s.params.forceMin+' / '+s.params.forceMax+' kg'],
+    ['Trainer limit',maxKg()+' kg per cable'],['Command','0x04 · 96 bytes']];
+}
+function diffRows(s,cap){
+  return changedFields(s,cap).map(f=>[paramLabel(f),f.base+' → '+f.value]);
+}
+function reviewChanges(s){
+  const custom=s.mode==='custom';
+  const rows=custom?diffRows(s,maxKg()):[];
+  $('diffSection').hidden=!rows.length;
+  if(!rows.length)return;
+  detailList('tuningDiff',rows);
+  const warnings=['Custom tuning can change resistance abruptly.'];
+  if(quickEnabled(s))warnings.push('Quick load is experimental. Faster loading is unverified.');
+  if(s.params.forceMin>0)warnings.push('Nonzero minimum force can maintain cable tension.');
+  if(s.params.safetyRate!==250||s.params.safetyMax!==80)
+    warnings.push('Safety band changed. The trainer may unload differently.');
+  setText('tuneWarning',warnings.join(' '));
+}
+function renderCustom(s,cap,hasLimit){
+  // Leave the active input and its cursor alone while Bluetooth is polling.
+  const signature=JSON.stringify([s,cap,hasLimit]);
+  if(editorState===signature)return;
+  editorState=signature;
+  const p=s.params;
+  $('load').max=String(cap);
+  $('customReps').max=String(within(p.baseline,1,253)&&Number.isInteger(p.baseline)?254-p.baseline:253);
+  const total=$('packetReps'),count=s.reps+p.baseline;
+  total.min=String(Number.isInteger(p.baseline)?p.baseline+1:2);
+  total.disabled=!Number.isInteger(p.baseline)||!within(p.baseline,1,253);
+  if(!Object.is(total.valueAsNumber,count))total.value=Number.isFinite(count)?String(count):'';
+  total.setAttribute('aria-invalid',String(!Number.isInteger(count)||count>254||s.reps<1));
+  for(const k of ['forceMin','forceMax'])tuneInput(k).max=String(cap);
+  tuneInput('forceMax').disabled=s.autoMax;
+  if(s.autoMax)tuneInput('forceMax').value=Number.isFinite(p.forceMax)?String(p.forceMax):'';
+  setText('customLimit',hasLimit?'Max '+cap+' kg per cable':'Per cable');
+  setText('customTotal',Number.isInteger(s.reps+p.baseline)?p.baseline+' calibration · '+(s.reps+p.baseline)+' total':'Check rep counts');
+  setText('customLast',s.change&&s.reps>1&&Number.isFinite(s.load)?
+    'Last rep '+Number((tenths(s.load)+s.change*(s.reps-1)).toFixed(4))+' kg':s.reps===1?'One working rep':'Same load each rep');
+  $('customTop').setAttribute('aria-pressed',String(s.stopAtTop));
+  $('customBottom').setAttribute('aria-pressed',String(!s.stopAtTop));
+  setText('customFinishHint',s.stopAtTop?'At the peak':'After lowering');
+  $('quickBox').hidden=s.profile!=='old';
+  const quick=quickEnabled(s);
+  $('quickLoad').setAttribute('aria-pressed',String(quick));
+  setText('quickHint',quick?'Upper loading speed set to 450 mm/s. Actual loading time is unverified.':
+    'Use the TUT Beast upper loading speed of 450 mm/s. Old School starts at 75 and tops out at 600 mm/s.');
+  const problem=customIssue(s,cap);
+  const changes=changedFields(s,cap);
+  const keys=new Set(changes.map(f=>f.key));
+  for(const id of tuneGroups){
+    const n=changes.filter(f=>f.group===id).length;
+    const invalid=fields.some(f=>f.group===id&&problem?.key===f.key);
+    toggled($('changes_'+id),'issue',invalid);
+    setText('changes_'+id,invalid?'Check':n?n+' changed':'');
+  }
+  for(const f of fields){
+    const input=tuneInput(f.key);
+    toggled(input,'changed',keys.has(f.key));
+    input.setAttribute('aria-invalid',String(problem?.key===f.key));
+  }
+  for(const key of Object.keys(customDefaults))$(key).setAttribute('aria-invalid',String(problem?.key===key));
+  setText('profileHint',changes.length?
+    changes.length+' tuning '+(changes.length===1?'change':'changes')+' · Switching profile resets tuning.':
+    'Switching profile keeps the target, working reps and change per rep.');
+  $('restorePreset').disabled=changes.length===0&&s.autoMax;
+  problemTarget=problem?.key;
+  $('focusIssue').hidden=!problem;
+  $('copyCommand').disabled=!!problem;
+  setText('copyCommand','Copy hex');
+  setText('packetHint',problem?problem.message:
+    (hasLimit?'Current trainer limit applied.':'Offline preview. Connect to check the trainer limit.')+' No command is sent here.');
+  setText('customHex',problem?'':wire(activation(s,cap),96).toUpperCase().match(/../g).join(' '));
+}
+function bindCustom(){
+  $('profile').addEventListener('change',()=>{restoreTuning();edit()});
+  $('restorePreset').addEventListener('click',()=>{restoreTuning();edit()});
+  for(const group of tuneGroups)$('restore_'+group).addEventListener('click',()=>{restoreTuning(group);edit()});
+  $('autoForce').addEventListener('change',edit);
+  const total=$('packetReps');
+  function editTotal(){
+    if(rig.engaged||total.disabled)return;
+    const value=total.valueAsNumber-tuneInput('baseline').valueAsNumber;
+    $('customReps').value=Number.isFinite(value)?String(value):'';
+    edit();
+  }
+  total.addEventListener('focus',()=>total.select());
+  total.addEventListener('input',editTotal);
+  total.addEventListener('change',editTotal);
+  total.addEventListener('keydown',e=>{if(e.key==='Enter')total.blur()});
+  for(const f of fields){
+    const control=tuneInput(f.key);
+    control.addEventListener('input',()=>{
+      if(f.key==='liftUpMax')priorSpeed=null;
+      edit();
+    });
+    control.addEventListener('focus',()=>control.select());
+    control.addEventListener('keydown',e=>{if(e.key==='Enter')control.blur()});
+  }
+  $('quickLoad').addEventListener('click',()=>{
+    if(rig.engaged||rig.atRisk||$('profile').value!=='old')return;
+    const control=tuneInput('liftUpMax');
+    if(quickEnabled(readCustom())){
+      control.value=priorSpeed??String(presets.old.ramps[4]);priorSpeed=null;
+    }else{
+      priorSpeed=control.value;control.value=String(presets.beast.ramps[4]);
+    }
+    edit();
+  });
+  for(const id of ['customTop','customBottom'])$(id).addEventListener('click',()=>{
+    if(rig.engaged||rig.atRisk)return;
+    customTop=id==='customTop';edit();
+  });
+  for(const key of Object.keys(customDefaults)){
+    const input=$(key);
+    input.addEventListener('input',edit);
+    input.addEventListener('change',()=>{
+      if(key==='load'&&input.validity.valid&&within(input.valueAsNumber,MIN,maxKg()))setNum(key,input.valueAsNumber);
+      edit();
+    });
+    input.addEventListener('focus',()=>input.select());
+    input.addEventListener('keydown',e=>{if(e.key==='Enter')input.blur()});
+  }
+  $('focusIssue').addEventListener('click',()=>{
+    if(!problemTarget)return;
+    const f=fields.find(f=>f.key===problemTarget);
+    if(f)$('group_'+f.group).open=true;
+    const node=f?tuneInput(f.key):$(problemTarget);
+    const focus=node.disabled?$('autoForce'):node;
+    focus.focus();focus.scrollIntoView({block:'center'});
+  });
+  $('copyCommand').addEventListener('click',async()=>{
+    const hex=$('customHex').textContent;
+    if(!hex)return;
+    try{
+      await navigator.clipboard.writeText(hex);
+      if(hex===$('customHex').textContent)setText('copyCommand','Copied');
+    }catch{
+      setText('copyCommand','Select the hex above to copy');
+    }
+  });
+}
+
+// The live side only observes mode status from the existing connection.
+// The offline reader below never passes file data to the Bluetooth controller.
+function inventoryError(e){
+  if(e?.message==='Incomplete trainer data.')return 'Incomplete mode list';
+  if(e?.message==='Unrecognised trainer mode list.')return 'Unknown list format';
+  return 'Mode read failed';
+}
+function rememberMode(c,m,source){
+  c.module=m.erg;
+  c.modeIssue=null;
+  c.inventory={...m,source,observedAt:new Date().toISOString()};
+}
+function ergReport(c){
+  const flags=c.info?.flags, inv=c.inventory;
+  const imode=Number.isInteger(flags)?!!(flags&IMODE_MASK):null;
+  const channel=c.modeChannel||{};
+  const reply=c.ack?'Notifications':c.pollModes?'Status reads':'Unavailable';
+  const support=imode===null?'Unknown':imode?'Advertised':'Not advertised';
+  const revision=hasRevision(c)?c.module:null;
+  const moduleText=c.modeIssue||(revision!==null?'Version '+revision:!inv?'Unknown':
+    inv.table.some(x=>x.id===ERG_MODULE)?'Conflicting entries':'Not listed');
+  const summary=c.allowed===false?'Access unavailable':!c.ack&&!c.pollModes?'No reply channel':
+    c.modeIssue?c.modeIssue:revision!==null?'Module 53 · v'+revision:!inv?'Awaiting mode list':
+    inv.table.some(x=>x.id===ERG_MODULE)?'Check module list':'Module 53 not listed';
+  let advice;
+  if(c.allowed===false)advice='Erg access is unavailable. Check access in the Vitruvian app.';
+  else if(!c.ack&&!c.pollModes){
+    advice=imode===false?'The trainer does not advertise IMODE and has no usable mode reply channel.':
+      'Liftline has no usable mode reply channel on this connection.';
+    advice+=' A row cannot be confirmed. Ask Vitruvian whether this firmware supports Erg module 53.';
+  }else if(c.modeIssue)advice='Liftline could not verify the latest mode list. Reconnect to read the trainer again.';
+  else if(revision!==null)advice='The trainer lists Erg module 53. Liftline will use its version for the next row. Wait for a fresh confirmation before pulling.';
+  else if(inv?.table.some(x=>x.id===ERG_MODULE))advice='The trainer listed module 53 more than once. Its version is ambiguous.';
+  else if(inv)advice='The trainer returned a mode list without module 53. Check whether Vitruvian offers Erg for this trainer.';
+  else advice='No readable mode list yet. The installation status is unknown.';
+  return {hardware:c.info?.hardware||null,firmware:c.info?.firmware||null,featureMask:flags??null,imode,support,
+    access:c.allowed??null,characteristic:channel.present??null,readable:channel.readable??null,
+    notificationsOffered:channel.canNotify??null,subscribed:!!c.ack,reply,revision,
+    moduleText,summary,advice,issue:c.modeIssue||null,inventory:inv||null};
+}
+function moduleRows(report){
+  const v=report,inv=v.inventory;
+  const rows=[['Trainer',[v.hardware,v.firmware].filter(Boolean).join(' · ')||'Unknown'],
+    ['IMODE',v.support],['Erg module 53',v.moduleText],['Reply channel',v.reply],
+    ['Erg access',v.access===null?'Unknown':v.access?'Reported':'Unavailable']];
+  if(inv?.transfer?.moduleId===ERG_MODULE){
+    const tr=inv.transfer;
+    rows.push(['Last transfer',({2:'Complete',3:'Error'})[tr.state]||'State '+tr.state],
+      ['Transfer offset',tr.offset+' bytes'],['Transfer result',String(tr.result)]);
+  }
+  return rows;
+}
+
+// Android DeviceMode is an id/version pair, optional access bit and Base64 data.
+// Check the layout locally. Valid Base64 and a matching id do not authenticate
+// a device program. A file has no effect on activation, access or stop logic.
+const ERG_FILE_LIMIT=4*1024*1024, MODE_DATA_MAX=65535, MODE_CHUNK=240;
+function extractErgRecord(json){
+  let parsed;
+  if(typeof json!=='string'||json.length>ERG_FILE_LIMIT)throw Error('Choose a JSON file up to 4 MB.');
+  try{parsed=JSON.parse(json.replace(/^\uFEFF/,''))}catch{throw Error('Cannot read this file as JSON. Choose a Vitruvian mode list.')}
+  const list=Array.isArray(parsed)?parsed:Array.isArray(parsed?.modes)?parsed.modes:[parsed];
+  const matches=list.filter(x=>x?.id===ERG_MODULE);
+  if(!matches.length)throw Error('No Erg record with numeric ID 53 in this file. A session log does not contain the program.');
+  if(matches.length>1)throw Error('Multiple records for module 53. Choose a file containing just one Erg version.');
+  const {version,bit,data}=matches[0];
+  if(!Number.isInteger(version)||!within(version,0,65535))throw Error('Module version must be an integer from 0 to 65535.');
+  if(bit!=null&&(!Number.isInteger(bit)||!within(bit,0,63)))throw Error('Invalid module access bit.');
+  if(typeof data!=='string'||!data.length||data.length>4*Math.ceil(MODE_DATA_MAX/3)||
+     !/^[A-Za-z0-9+/]+={0,2}$/.test(data)||data.length%4===1)throw Error('The Erg program is missing or has invalid Base64 data.');
+  let raw;
+  try{raw=atob(data)}catch{throw Error('Cannot decode the Erg program. Check the Base64 data.')}
+  const canonical=btoa(raw);
+  if((canonical!==data&&canonical.replace(/=+$/,'')!==data)||raw.length<1||raw.length>MODE_DATA_MAX)
+    throw Error('Expected a complete Erg program of 1–65,535 bytes.');
+  const bytes=Uint8Array.from(raw,ch=>ch.charCodeAt(0));
+  const plan=previewTransfer(bytes);
+  return {record:{id:ERG_MODULE,version,...(bit==null?{}:{bit}),data:canonical},plan};
+}
+// Reconstruct the Android packet sequence offline. No transfer transport.
+// Never execute or persist a selected file. Only the counts go to the UI.
+function* ergPreviewFrames(data){
+  if(!(data instanceof Uint8Array)||!within(data.length,1,MODE_DATA_MAX))throw Error('Invalid module size.');
+  const header=(type,offset,length)=>{
+    const frame=new Uint8Array(12+MODE_CHUNK),d=new DataView(frame.buffer);
+    d.setUint32(0,0x79,true);
+    d.setUint8(4,type);
+    d.setUint16(6,ERG_MODULE,true);
+    d.setUint16(8,offset,true);
+    d.setUint16(10,length,true);
+    return frame;
+  };
+  yield header(1,0,data.length);
+  for(let pos=0;pos<data.length;pos+=MODE_CHUNK){
+    const block=data.subarray(pos,pos+MODE_CHUNK);
+    const frame=header(2,pos,block.length);
+    frame.set(block,12);
+    yield frame;
+  }
+}
+function previewTransfer(data){
+  let size=0,blocks=0,packetBytes=0;
+  for(const frame of ergPreviewFrames(data)){
+    const d=new DataView(frame.buffer);
+    const start=d.getUint16(8,true),length=d.getUint16(10,true);
+    const begin=d.getUint8(4)===1;
+    packetBytes=frame.length;
+    if(packetBytes!==252||d.getUint32(0,true)!==0x79||d.getUint16(6,true)!==53||
+       start!==size||d.getUint8(5)!==0||frame.subarray(begin?12:12+length).some(b=>b!==0))
+      throw Error('Invalid transfer header or padding.');
+    if(begin){
+      if(length!==data.length||size!==0)throw Error('Invalid transfer size.');
+    }else{
+      if(d.getUint8(4)!==2||length>240||length<1||
+         frame.subarray(12,12+length).some((b,i)=>b!==data[start+i]))
+        throw Error('The local transfer check failed.');
+      size+=length;blocks++;
+    }
+    frame.fill(0);
+  }
+  if(size!==data.length)throw Error('Incomplete transfer preview.');
+  return {size,dataPackets:blocks,totalPackets:blocks+1,packetBytes};
+}
+let checkedErg=null,fileRequest=0,lastReportKey='';
+function saveErgJson(name,data){
+  let url;
+  try{
+    url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+    const a=document.createElement('a');
+    a.download=name;a.href=url;a.click();
+    note('moduleSaved','Download requested. Check your browser downloads.');
+  }catch{note('moduleSaved','Download unavailable. Open Liftline directly in Chrome.',true)}
+  finally{if(url)setTimeout(()=>URL.revokeObjectURL(url),30000)}
+}
+function forgetErgFile(){
+  fileRequest++;checkedErg=null;
+  $('moduleFile').value='';
+  $('fileInfo').hidden=$('saveModuleFile').hidden=true;
+  $('fileInfo').replaceChildren();
+  note('moduleSaved','');note('moduleFeedback','');
+}
+async function checkErgFile(file){
+  forgetErgFile();
+  const request=fileRequest;
+  if(!file||!$('ergDetails').open)return;
+  if(!file.size||file.size>ERG_FILE_LIMIT)return note('moduleFeedback','Choose a non-empty JSON file up to 4 MB.',true);
+  note('moduleFeedback','Checking the file on this device…');
+  try{
+    const json=await file.text();
+    if(request!==fileRequest||!$('ergDetails').open)return;
+    checkedErg=extractErgRecord(json);
+    const {record,plan}=checkedErg;
+    detailList('fileInfo',[['File version',String(record.version)],['Program size',plan.size.toLocaleString('en-AU')+' bytes'],
+       ['0x79 preview','1 begin + '+plan.dataPackets+' data'],['Packet size',plan.packetBytes+' bytes']]);
+    $('fileInfo').hidden=$('saveModuleFile').hidden=false;
+    note('moduleFeedback','Found module 53. Packet layout checked locally. Source and trainer compatibility remain unverified.');
+  }catch(e){
+    if(request===fileRequest)note('moduleFeedback',e?.name==='Error'?e.message:'Could not read the selected file.',true);
+  }
+}
+function moduleCaps(){
+  return rig.phase==='ready'&&!rig.engaged&&!rig.atRisk&&!rig.reviewStop?rig.link?.caps:null;
+}
+function renderErgModule(){
+  const box=$('ergDetails'),c=moduleCaps();
+  const report=c?ergReport(c):null;
+  $('openModule').disabled=rig.engaged||rig.atRisk||rig.reviewStop||!['ready','offline'].includes(rig.phase);
+  setText('moduleStatus',report?.summary||'Connect to check your trainer');
+  toggled($('moduleStatus'),'warn',!!report&&(report.revision===null||report.reply==='Unavailable'||report.access===false||!!report.issue));
+  if(!box.open)return;
+  if($('openModule').disabled){box.close();return}
+  const key=JSON.stringify(report);
+  if(key===lastReportKey)return;
+  lastReportKey=key;
+  $('moduleInfo').hidden=$('saveModuleReport').hidden=!report;
+  setText('moduleAdvice',report?.advice||'Connect your trainer, then open this check to see its firmware, installed Erg version and reply channel. No row is required.');
+  detailList('moduleInfo',report?moduleRows(report):[]);
+}
+function bindErgModule(){
+  $('openModule').addEventListener('click',()=>{
+    if($('openModule').disabled||rig.engaged||rig.atRisk)return;
+    lastReportKey='';
+    $('ergDetails').showModal();renderErgModule();$('ergDetails').scrollTop=0;
+  });
+  $('ergDetails').addEventListener('close',()=>{forgetErgFile();$('fileSection').open=false;lastReportKey=''});
+  $('pickModule').addEventListener('click',()=>$('moduleFile').click());
+  $('moduleFile').addEventListener('change',e=>checkErgFile(e.target.files?.[0]));
+  $('saveModuleFile').addEventListener('click',()=>{
+    if(checkedErg&&$('ergDetails').open)saveErgJson('Vitruvian-Erg-53-v'+checkedErg.record.version+'.json',checkedErg.record);
+  });
+  $('saveModuleReport').addEventListener('click',()=>{
+    const c=moduleCaps();
+    if(!c||!$('ergDetails').open)return;
+    saveErgJson('Liftline-Erg-check-'+new Date().toISOString().slice(0,10)+'.json',
+      {format:'liftline-erg-check-1',createdAt:new Date().toISOString(),moduleId:ERG_MODULE,
+       readOnly:true,...ergReport(c)});
+  });
+}
+
 const $=id=>document.getElementById(id);
 const each=(selector,fn)=>document.querySelectorAll(selector).forEach(fn);
 const setText=(id,t)=>{const node=$(id);if(node.textContent!==String(t))node.textContent=String(t)};
@@ -1386,22 +2480,23 @@ const toggled=(node,cls,val)=>node.classList.toggle(cls,!!val);
 const note=(id,text,warn)=>{const n=$(id);n.hidden=!text;setText(id,text||'');toggled(n,'warn',warn)};
 const init={lift:4,lower:4,reps:8,change:0,band:0,drag:4,minutes:5};
 const keys=Object.keys(init);
-const read=()=>Object.fromEntries([['mode',document.body.dataset.mode],...keys.map(k=>[k,$(k).valueAsNumber])]);
+let stopAtTop=false;
+const read=()=>document.body.dataset.mode==='custom'?readCustom():Object.fromEntries([['mode',document.body.dataset.mode],['stopAtTop',stopAtTop],...keys.map(k=>[k,$(k).valueAsNumber])]);
 
 const maxKg=()=>{const max=limit(rig.link?.caps?.info);return within(max,MIN,MAX)?max:MAX};
 function setNum(key,v){
-  $(key).value=['lift','lower','change'].includes(key)&&Number.isFinite(v)?fmt(v):String(v);
+  $(key).value=['lift','lower','load'].includes(key)&&Number.isFinite(v)?fmt(tenths(v)):String(v);
 }
 function bump(key,step) {
   if(rig.engaged||rig.atRisk)return;
   const el=$(key),v=el.valueAsNumber;
-  setNum(key,clamp(round((Number.isFinite(v)?v:init[key])+step),+el.min,+el.max));
+  setNum(key,clamp(round((Number.isFinite(v)?v:(init[key]??customDefaults[key]))+step),+el.min,+el.max));
   edit();
 }
 function mode(key){
   if(rig.engaged||rig.atRisk)return;
   document.body.dataset.mode=key;
-  for(const m of ['regular','erg']){
+  for(const m of ['regular','custom','erg']){
     $(m+'Panel').hidden=m!==key;
     $(m).setAttribute('aria-pressed',String(m===key));
   }
@@ -1411,6 +2506,10 @@ function edit(){
   if(rig.engaged)return;
   rig.last=null;
   const s=read();
+  if(s.mode==='custom')return render();
+  $('topEnd').setAttribute('aria-pressed',String(stopAtTop));
+  $('bottomEnd').setAttribute('aria-pressed',String(!stopAtTop));
+  setText('finishHint',stopAtTop?'At the peak':'After lowering');
   for(const key of ['band','drag']){
     const el=$(key);
     el.style.setProperty('--fill',((s[key]-Number(el.min))/(Number(el.max)-Number(el.min))*100)+'%');
@@ -1420,7 +2519,7 @@ function edit(){
   setText('dragValue',s.drag);
   $('gauge').setAttribute('clip-path','url(#dragClip'+s.drag+')');
   setText('changeHint',s.change&&s.reps>1&&Number.isFinite(s.lift+s.lower)?
-    'Planned last rep '+fmt(s.lift+s.change*(s.reps-1))+' / '+fmt(s.lower+s.change*(s.reps-1))+' kg':
+    'Planned last rep '+Number((tenths(s.lift)+s.change*(s.reps-1)).toFixed(3))+' / '+Number((tenths(s.lower)+s.change*(s.reps-1)).toFixed(3))+' kg':
     (s.reps===1?'One working rep':'Same load each rep'));
   render();
 }
@@ -1430,8 +2529,10 @@ function ergStatus(c){
   return 'Liftline sends Erg once. The trainer must confirm within 3 seconds.';
 }
 function describeSettings(s){
+  if(s.mode==='custom')return customRows(s);
   return s.mode==='regular'?
-    [['Lift',kg(s.lift)+' per cable'],['Lower',kg(s.lower)+' per cable'],['Working reps',s.reps],['Change per rep',signed(s.change)+' kg'],['Band',s.band?s.band+'% of lift':'Off']]:
+    [['Lift',kg(s.lift)+' per cable'],['Lower',kg(s.lower)+' per cable'],['Working reps',s.reps],['Finish last rep',s.stopAtTop?'Top':'Bottom'],['Change per rep',signed(s.change)+' kg'],['Band',s.band?s.band+'% of lift':'Off'],
+      ['Combined / limit',Number(combinedKg(s).toFixed(3))+' / '+maxKg()+' kg per cable']]:
     [['Drag',s.drag+' / 10'],['Duration',s.minutes+' min'],
       ['Erg command','0x7A · module 53'],
       ['Version field',hasRevision(rig.link.caps)?String(rig.link.caps.module):'0 (unreported)'],
@@ -1448,24 +2549,28 @@ function detailList(id,rows){
 function info(){
   if(rig.phase!=='ready'||rig.engaged)return;
   const l=rig.link,c=l.caps;
-  detailList('deviceData',[['Trainer',l.device.name||'Trainer+'],['Hardware',c.info.hardware||'Unknown'],['Firmware',c.info.firmware||'Unknown'],['Regular limit',maxKg()+' kg per cable']]);
-  setText('regularSupport',compatibility('regular',c)||'Regular reported by firmware. Rep readings available.');
-  setText('ergSupport',compatibility('erg',c)||ergStatus(c));
+  detailList('deviceData',[['Trainer',l.device.name||'Trainer+'],['Hardware',c.info.hardware||'Unknown'],['Firmware',c.info.firmware||'Unknown'],['Per-cable limit',within(c.info.force,MIN,500)?maxKg()+' kg per cable':'Unavailable']]);
+  setText('regularSupport',compatibility('regular',c)||'Rep readings available. The firmware feature flag is not required.');
+  setText('customSupport',compatibility('custom',c)||'96-byte activation command. Profile compatibility is unverified.');
+  setText('ergSupport',compatibility('erg',c)||ergReport(c).advice);
   $('deviceInfo').showModal();
 }
 let preview=null,lock=null,locking=false;
 const rig=new Rig(render);
 function review(){
+  rig.refreshRisk();
   const s=read();
   if(rig.blocked(s))return render();
-  preview=Object.freeze({...s});
+  preview=Object.freeze({...prepareSet(s)});
   $('confirm').checked=false;
   $('start').disabled=true;
-  setText('reviewTitle',s.mode==='regular'?'Review Regular set':'Review Erg row');
-  setText('instructions',s.mode==='regular'?'Expect 3 range calibration reps before the working reps. The site requests a stop at the target.':
+  reviewChanges(preview);
+  const set=isSet(s.mode);
+  setText('reviewTitle',set?'Review '+modeName(s.mode)+' set':'Review Erg row');
+  setText('instructions',set?setPlan(s)+' Liftline requests Stop '+(s.stopAtTop?'at the last peak.':'after the final rep is confirmed.')+' Five-second stall detection is on.':
     ergStatus(rig.link.caps)+' Wait for “Rowing” before pulling.');
-  setText('start',s.mode==='regular'?'Start set':'Send Erg command');
-  detailList('summary',[['Trainer',rig.link.device.name||'Trainer+'],...describeSettings(s)]);
+  setText('start',set?'Start set':'Send Erg command');
+  detailList('summary',[['Trainer',rig.link.device.name||'Trainer+'],...describeSettings(preview)]);
   $('review').showModal();render();
 }
 async function wake(){
@@ -1482,7 +2587,6 @@ function endWake(){
   if(lock){const handle=lock;lock=null;handle.release().catch(()=>{})}
 }
 function visible(element){
-  if(!window.matchMedia('(max-width:840px)').matches)return;
   element.scrollIntoView({behavior:'instant',block:'nearest'});
 }
 async function pair(){
@@ -1495,14 +2599,41 @@ async function pair(){
 function act(){
   if(rig.phase==='offline')return pair();
   if(rig.phase==='pairing'||rig.phase==='stopping')return;
+  if(!rig.engaged&&rig.riskDevice&&rig.riskDevice!==rig.link?.device.id){
+    rig.disconnect();return pair();
+  }
   if(rig.engaged||rig.atRisk)return rig.stop();
   if(rig.phase==='ready')review();
+}
+function setPlan(s){
+  return calGoal(s)+' calibration '+(calGoal(s)===1?'rep':'reps')+', then '+s.reps+' working '+(s.reps===1?'rep.':'reps.');
+}
+function renderTravel(tracker,last,live){
+  const view=tracker?.snapshot()||last;
+  $('repMotion').hidden=!view;
+  if(!view)return;
+  const phase=view.phase==='lifting'?'Lifting':view.phase==='lowering'?'Lowering':'Ready';
+  setText('phaseName',!tracker?'Last set':!live?'Waiting for data':tracker.rom<tracker.goal?'Calibrating':
+    view.pending?(phase==='Lowering'?'Lowering · pending':'Top · pending'):phase);
+  metricSides.forEach((k,i)=>{
+    const side=view[k],travel=side.topMm-side.bottomMm;
+    const observed=side.lastTopMm!=null||side.lastBottomMm!=null;
+    setText(k+'Range',observed?rangeText(side):'—');
+    const pos=tracker?.metric?.pos[i];
+    const ratio=pos!=null&&live&&observed&&side.bottomMm!=null&&travel>0?(pos-side.bottomMm)/travel:0;
+    $(k+'Travel').style.width=clamp(ratio*100,0,100)+'%';
+  });
 }
 function render(){
   const phase=rig.phase,r=rig.run,l=rig.link;
   const online=!!l&&phase!=='pairing',busy=!!r||rig.atRisk||phase==='uncertain'||phase==='stopping';
-  const s=r?.settings||read(),reg=s.mode==='regular',last=rig.last;
+  const s=r?.settings||read(),reg=isSet(s.mode),last=rig.last;
   const v=rig.live;
+  const tracker=r?.tracker;
+  const goal=tracker?.goal??calGoal(s);
+  if(s.mode==='custom'&&!busy)renderCustom(s,maxKg(),online&&within(l.caps.info.force,MIN,500));
+  renderTravel(tracker,reg?last?.tracking:null,v);
+  $('verify').hidden=!(rig.reviewStop&&online&&phase==='ready'&&rig.riskDevice===l.device.id);
   const settingsIssue=settingsError(s,maxKg());
   const obstacle=online&&phase==='ready'?rig.blocked(s):'';
   const missing=online?compatibility(s.mode,l.caps):'';
@@ -1511,15 +2642,17 @@ function render(){
   toggled($('deviceButton'),'on',online);
   toggled($('state'),'live',v);
   $('inputs').disabled=busy;$('reset').disabled=busy;
+  if(s.mode==='erg'||$('ergDetails').open)renderErgModule();
   $('openHelp').disabled=busy;$('setup').disabled=busy;
   $('deviceButton').disabled=phase==='pairing'||busy;
   const status=online?'Connected':phase==='pairing'?'Connecting':'Connect';
   setText('status',status);
   $('deviceButton').setAttribute('aria-label',online?'Connected. View trainer details.':'Connect trainer');
   $('lift').max=$('lower').max=String(maxKg());
+  setText('kgLimit',online&&within(l.caps.info.force,MIN,500)?'Max '+maxKg()+' kg per cable':'kg per cable');
   each('[data-step]',b=>{
     const key=b.dataset.key,el=$(key);
-    b.disabled=busy||(Number(b.dataset.step)>0?s[key]>=+el.max:s[key]<=+el.min);
+    b.disabled=busy||(Number(b.dataset.step)>0?el.valueAsNumber>=+el.max:el.valueAsNumber<=+el.min);
   });
   note('settingsErr',settingsIssue,true);
   if(!online&&$('deviceInfo').open)$('deviceInfo').close();
@@ -1544,8 +2677,10 @@ function render(){
       icon='stopIcon';label=reg?'Stop set':'Stop row';
       if(phase==='starting'){stage=reg?'Starting':'Awaiting reply';hint=reg?'Stop at any time.':'Wait for “Rowing” before pulling.'}
       else if(reg){
-        stage=r.rom<3?'Calibrating':'In progress';
-        hint=(r.rom<3?'Calibration '+r.rom+' / 3 · ':'')+kg(s.lift)+' lift · '+kg(s.lower)+' lower';
+        stage=r.rom<goal?'Calibrating':tracker.pending?'Rep pending':'In progress';
+        hint=(r.rom<goal?'Calibration '+r.rom+' / '+goal+' · ':'')+
+          (s.mode==='custom'?profileTitle(s)+' · '+kg(s.load)+' per cable':kg(s.lift)+' lift · '+kg(s.lower)+' lower');
+        if(!r.synced&&now()-r.begun>3000)hint='Waiting for the trainer’s rep counter. Stop manually if it stays blank.';
       }else{stage='Rowing';hint='Erg · '+s.minutes+' min row'}
       if(r.lastDanger&&now()-r.lastDanger.at<3000){
         hint='Trainer reported danger = '+r.lastDanger.value+'. Check the trainer.';warn=true;
@@ -1553,13 +2688,29 @@ function render(){
     }else{
       stage=missing?'Unavailable':last?'Last session':obstacle?'Check setup':'Ready';
       label=reg?'Review set':'Review row';icon='startIcon';disabled=!!obstacle;
-      hint=obstacle||(reg?'3 calibration reps, then '+s.reps+' working '+(s.reps===1?'rep.':'reps.'):ergStatus(l.caps));
+      hint=obstacle||(reg?setPlan(s):ergStatus(l.caps));
       warn=!!obstacle||(!reg&&(!hasRevision(l.caps)||(!l.caps.ack&&!l.caps.pollModes)));
     }
   }
   let message=rig.message,alarm=rig.alert;
   if(rig.atRisk&&phase==='pairing'){message=riskText+' '+message;alarm=true}
   if(phase==='ready'&&rig.atRisk)message=riskText;
+  if(phase==='ready'&&rig.reviewStop){
+    message=rig.riskDevice===l.device.id?'Recovery stop acknowledged. Check both cables before starting.':'Reconnect the same trainer for the recovery check.';
+    label='Review required';alarm=true;
+  }
+  if(phase==='ready'&&rig.riskDevice&&rig.riskDevice!==l.device.id){
+    label='Select original trainer';icon='bluetooth';disabled=false;stage='Recovery';
+    hint='';message='Connect the trainer used for the interrupted set.';alarm=true;
+  }
+  if(phase==='active'&&l.misses){
+    message='Waiting for cable readings · '+l.misses+' of '+MAX_MISSES+' missed.';alarm=true;
+  }else if(phase==='active'&&tracker?.stallAt!=null){
+    const elapsed=tracker.metric.at-tracker.stallAt;
+    if(elapsed>=1000){
+      message=(tracker.released?'Cable release':'Movement paused')+' · Stop in '+Math.max(1,Math.ceil((STALL_MS-elapsed)/1000))+' s';alarm=true;
+    }
+  }
   if(phase==='offline'&&!message&&available()){message=available();alarm=true}
   note('notice',message,alarm);
   setText('stage',stage);setText('actionLabel',label);
@@ -1567,23 +2718,27 @@ function render(){
   toggled($('action'),'stop',icon==='stopIcon');
   $('action').disabled=disabled;
   note('hint',hint,warn);
-  $('again').hidden=!(online&&phase==='ready'&&!rig.atRisk&&(last||l.stopped));
+  $('again').hidden=!(online&&phase==='ready'&&!rig.atRisk&&(!rig.riskDevice||rig.riskDevice===l.device.id)&&(last||l.stopped));
   setText('left',v?fmt(Math.max(0,v.left.f)):'–');
   setText('right',v?fmt(Math.max(0,v.right.f)):'–');
-  const elapsed=r?.begun?Math.floor((now()-r.begun)/1000):last?.elapsed||0;
-  const isCal=reg&&r&&r.rom<3;
+  const elapsed=r?.begun!=null?Math.floor((now()-r.begun)/1000):last?.elapsed||0;
+  const isCal=reg&&r&&r.rom<goal;
   const count=r?.count??last?.count??0;
-  setText('statName',reg?(isCal?'Calibration':'Working reps'):'Drag level');
-  setText('repValue',reg?(isCal?r.rom:count):s.drag);
-  setText('repMax','/ '+(reg?(isCal?3:within(s.reps,1,30)?s.reps:'–'):10));
+  const pending=!!(phase==='active'&&tracker?.pending&&!isCal);
+  toggled($('repValue'),'pending',pending);
+  setText('statName',reg?(isCal?'Calibration':pending?'Pending rep':'Working reps'):'Drag level');
+  setText('repValue',reg?(isCal?r.rom:count+Number(pending)):s.drag);
+  setText('repMax','/ '+(reg?(isCal?goal:within(s.reps,1,s.mode==='custom'?253:200)?s.reps:'–'):10));
   const left=reg||last?elapsed:Math.max(0,s.minutes*60-elapsed);
   setText('timeLabel',reg||last?'Elapsed':r?'Remaining':'Duration');
   setText('timeValue',Number.isFinite(left)&&left>=0&&left<=6000?timer(left):'–:––');
-  const pct=reg?(isCal?r.rom/3:count/s.reps):elapsed/(s.minutes*60);
+  const pct=reg?(isCal?r.rom/goal:count/s.reps):elapsed/(s.minutes*60);
   $('progress').style.width=(Number.isFinite(pct)?clamp(pct*100,0,100):0)+'%';
   renderLogControls(phase,busy);
   if(!busy)endWake();
 }
+bindCustom();
+bindErgModule();
 bindLogs();
 $('deviceButton').addEventListener('click',()=>rig.phase==='offline'?pair():info());
 $('action').addEventListener('click',act);
@@ -1603,7 +2758,11 @@ $('start').addEventListener('click',()=>{
     $('action').focus({preventScroll:true});visible($('actions'));
   }
 });
-for(const id of ['regular','erg'])$(id).addEventListener('click',()=>mode(id));
+$('verify').addEventListener('click',()=>rig.verifyUnloaded());
+for(const id of ['bottomEnd','topEnd'])$(id).addEventListener('click',()=>{
+  if(!rig.engaged&&!rig.atRisk){stopAtTop=id==='topEnd';edit()}
+});
+for(const id of ['regular','custom','erg'])$(id).addEventListener('click',()=>mode(id));
 each('[data-step]',b=>b.addEventListener('click',()=>bump(b.dataset.key,Number(b.dataset.step))));
 for(const key of keys){
   const el=$(key);
@@ -1618,7 +2777,13 @@ for(const key of keys){
   }
 }
 function reset(all=false){
+  if(rig.engaged)return;
+  if(all||document.body.dataset.mode==='custom'){
+    resetCustom(all);
+    if(!all)return edit();
+  }
   const reg=document.body.dataset.mode==='regular';
+  if(all||reg)stopAtTop=false;
   for(const key of keys)if(all||reg===!['drag','minutes'].includes(key))setNum(key,init[key]);
   edit();
 }
@@ -1629,7 +2794,7 @@ function background(event){
     rig.stop('Page hidden.',event?.type==='pagehide'?'pagehide':'page_hidden','browser');
     rig.log.record('snapshot',rig);
   }
-  if(rig.link){rig.link.stable=0;rig.link.valid=false}
+  if(rig.link)rig.link.valid=false
   endWake();
 }
 window.addEventListener('keydown',e=>{
@@ -1639,9 +2804,15 @@ window.addEventListener('keydown',e=>{
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden)background();else rig.tick()});
 window.addEventListener('pagehide',background);
-window.addEventListener('pageshow',()=>{if(!rig.engaged)edit()});
+window.addEventListener('beforeunload',e=>{if(rig.engaged||rig.atRisk){e.preventDefault();e.returnValue=''}});
+window.addEventListener('storage',e=>{if(e.key===ARM_KEY&&!rig.engaged){rig.refreshRisk();render()}});
+window.addEventListener('pageshow',()=>{if(!rig.engaged){rig.refreshRisk();edit()}});
 reset(true);
-setInterval(()=>{rig.tick();if(rig.phase!=='offline'&&rig.phase!=='pairing')render()},110);
+let renderAt=-Infinity;
+setInterval(()=>{
+  rig.tick();
+  if(rig.phase!=='offline'&&rig.phase!=='pairing'&&now()-renderAt>=90){renderAt=now();render()}
+},30);
 
 })();
 </script>
