@@ -501,7 +501,7 @@ details[open]>summary::after{transform:rotate(225deg);margin-top:4px}
       <svg class="icon" aria-hidden="true"><use href="#bolt"/></svg>
       <span>Quick load</span><small>Experimental</small><span class="switch" aria-hidden="true"></span>
     </button>
-    <p class="sub" id="quickHint">Uses the TUT Beast upper loading speed of 450 mm/s. Actual loading time is unverified.</p>
+    <p class="sub" id="quickHint">Sets the lift load ramp to 100 and the upper speed threshold to 450 mm/s.</p>
   </div>
   <div class="customSet">
     <div class="row"><div><h3><label for="load">Target (kg)</label></h3><span class="sub" id="customLimit">Per cable</span></div><div class="num"><button data-step="-0.5" data-key="load" aria-label="Reduce custom target in kg"><svg class="icon" aria-hidden="true"><use href="#minus"/></svg></button><input id="load" type="number" required inputmode="decimal" min="0.5" max="110" step="any" value="4.0" autocomplete="off" aria-label="Custom target in kg"><button data-step="0.5" data-key="load" aria-label="Increase custom target in kg"><svg class="icon" aria-hidden="true"><use href="#plus"/></svg></button></div></div>
@@ -771,14 +771,15 @@ details[open]>summary::after{transform:rotate(225deg);margin-top:4px}
   <p id="limitNote">Regular allows 0.5 kg up to the lower of 110 kg and your trainer’s reported maximum per cable. The limit includes any increase over the set and the band component. Choose 1–200 working reps, up to ±3 kg per rep and a band setting of 0–50%. These are software limits. Actual cable force can differ.</p>
   <h3>Custom · 0x04</h3>
   <p>Start with Old School, Pump, Time Under Tension, TUT Beast or Eccentric Only. The target is kg per cable. Choosing a profile restores the tuning fields and keeps your target, working reps, change and finish choice. Reset also clears those set controls. Settings last until you reload this page.</p>
-  <p><b>Quick load</b> is an experimental Old School variation. It changes only the lift loading window’s upper threshold from 600 to 450 mm/s. The factory Beast option belongs to TUT. Actual force and timing depend on the trainer.</p>
+  <p><b>Quick load</b> is an experimental Old School variation. It sets the Lift · load ramp to 100 and the upper speed threshold to 450 mm/s. Standard Old School uses 50 and 600 mm/s. Turning Quick load off restores both previous values. Actual force and timing depend on the trainer.</p>
   <p>Expand a tuning group to edit individual fields. Changed values are highlighted and listed at review. The command preview is local and shows the exact bytes for the current settings. Total reps are calibration plus working reps, up to 254. The trainer can report its own calibration count.</p>
   <p class="warn">Experimental profiles can change load abruptly or affect unloading. Input checks cover numbers and packet structure only. They do not establish safe behaviour on the trainer. Use verified settings and check both cables after stopping.</p>
   <p>Custom uses Phoenix’s four-byte Reset command for Stop. Regular and Erg use the two-byte Stop command. The app keeps the original mode for recovery.</p>
   <h3>Erg · 0x7A</h3>
   <p>Open <b>Check module</b> in Erg to see the latest trainer report without starting a row. IMODE is the firmware feature for extra modes. Module 53 contains the rowing program. The trainer must also provide a way to confirm each start.</p>
   <p>Vitruvian uses <b>0x79</b> to transfer a separate program. The file check previews that transfer offline. It cannot verify the source or compatibility of a file. Closing the check clears the selection. An imported version never changes a workout command.</p>
-  <p>Choose a drag level and rowing time. Drag is a setting, measured separately from cable force. Choose Review row and then Send Erg command. Liftline sends the request even if the firmware does not list Erg. It uses the reported module version or sends zero if unavailable. The trainer may reject it. Wait for “Rowing” before pulling. Liftline requests a stop if the trainer rejects the command or fails to confirm within 3 seconds. It cannot install or unlock modules. Use only a rowing setup approved for your trainer.</p>
+  <p>Choose a drag level and rowing time, then select <b>Review row</b> and <b>Send Erg command</b>. Liftline sends one request even if the firmware does not list Erg. It uses the reported module version or zero if unavailable. Liftline cannot install or unlock modules.</p>
+  <p>Wait for <b>Rowing</b> before pulling. If there is no reply within 3 seconds, Liftline shows <b>Unconfirmed</b> and keeps listening without sending Stop. The timer starts only after confirmation. The trainer may already be active. Tap <b>Stop row</b> to end the wait. A rejection or trainer fault still triggers Stop. Use only a rowing setup approved for your trainer.</p>
   <h3>Session logs</h3>
   <p>All three modes log automatically. If the trainer unloads early, you can tap <b>Mark issue</b> to record the time. This button only adds a timestamp. Use <b>Stop</b> to end the session.</p>
   <p>After the set, choose <b>View log</b> to see why Liftline requested a stop. The latest five logs stay in this browser when local storage is available. Download or copy a log to share it. Logs include settings, firmware, recent cable readings and Bluetooth events.</p>
@@ -1015,8 +1016,9 @@ function baseParams(profile,load,cap){
   params.forceMax=defaultForceMax(load,cap);
   return params;
 }
+const quickLoadValues=Object.freeze({liftUpMax:presets.beast.ramps[4],liftUpRamp:100});
 function quickEnabled(s){
-  return s.profile==='old'&&s.params.liftUpMax===presets.beast.ramps[4];
+  return s.profile==='old'&&Object.entries(quickLoadValues).every(([key,value])=>s.params[key]===value);
 }
 function changedFields(s,cap){
   const base=baseParams(s.profile,s.load,cap);
@@ -1713,10 +1715,9 @@ class Rig {
     const stale=polled&&(!r.before||r.before.id===m.id&&r.before.result===m.result);
     const late=this.phase==='starting'&&now()-r.sentAt>=ERG_REPLY_MS;
     this.log.record('mode',m,raw,polled?'read':'notification',
-      stale?'unchanged':late?'late':m.id!==53?'other mode':m.result===1?'confirmed':'rejected',r);
+      stale?'unchanged':m.id!==ERG_MODULE?'other mode':m.result!==1?'rejected':late?'confirmed late':'confirmed',r);
     if(stale)return;
-    if(late)return this.stop('Erg confirmation arrived too late.','erg_late');
-    if(m.id!==53)return this.stop('Trainer replied for another mode.','erg_other_mode','trainer');
+    if(m.id!==ERG_MODULE)return this.stop('Trainer replied for another mode.','erg_other_mode','trainer');
     if(m.result!==1)return this.stop('Trainer did not accept Erg (response '+m.result+').','erg_rejected','trainer');
     r.ack=true;this.activate(r);
   }
@@ -1781,22 +1782,43 @@ class Rig {
       r.sent=true;r.sentAt=now();this.riskMode=r.settings.mode;
       const write=l.pending=l.ch.cmd.writeValueWithResponse(bytes);
       this.say(settings.mode==='erg'?'Sending Erg command…':'Sending set…');
-      try{await timed(write,isSet(settings.mode)?5000:2100)}finally{if(l.pending===write)l.pending=null}
-      if(this.run===r)this.log.record('event','start_ack','Bluetooth acknowledged the start write.',{afterMs:msSince(r.sentAt)});
-      if(this.run!==r||this.phase!=='starting')return;
-      r.written=true;
-      if(settings.mode==='erg'&&!r.ack)this.say('Erg command sent. Waiting for the trainer…');
-      this.activate(r);
-    }catch(e){
-      if(this.run!==r||this.phase!=='starting')return;
-      this.log.record('error','start',r.sent?'write':'preparation',e);
-      if(r.sent)this.stop('Start could not be confirmed.','start_write_failed','bluetooth');
-      else {
-        this.log.record('trigger',this,'start_failed','Start cancelled before the command was sent.','controller');
-        this.log.record('end',this,'start_failed','No start command sent.');
-        this.run=null;this.phase='ready';this.refreshRisk();this.say(explain(e),true);
-      }
+      try{
+        // The browser can finish a write after the local deadline. Observe its
+        // actual result once, and only while the same start is still pending.
+        const result=write.then(()=>this.startWritten(r),e=>this.startFailed(r,e));
+        await timed(result,isSet(settings.mode)?5000:2100);
+      }finally{if(l.pending===write)l.pending=null}
+    }catch(e){this.startFailed(r,e)}
+  }
+  startWritten(r){
+    if(this.run!==r||this.phase!=='starting')return;
+    this.log.record('event','start_ack','Bluetooth acknowledged the start write.',{afterMs:msSince(r.sentAt)});
+    r.written=true;
+    if(r.settings.mode==='erg'&&!r.ack&&!r.ergWaiting)this.say('Erg command sent. Waiting for the trainer…');
+    this.activate(r);
+  }
+  startFailed(r,e){
+    if(this.run!==r||this.phase!=='starting')return;
+    this.log.record('error','start',r.sent?'write':'preparation',e);
+    if(r.sent&&r.settings.mode==='erg'&&(e?.name==='TimeoutError'||/timed out|timeout/i.test(e?.message||'')))
+      return this.ergUnconfirmed(r);
+    if(r.sent)this.stop('Start could not be confirmed.','start_write_failed','bluetooth');
+    else {
+      this.log.record('trigger',this,'start_failed','Start cancelled before the command was sent.','controller');
+      this.log.record('end',this,'start_failed','No start command sent.');
+      this.run=null;this.phase='ready';this.refreshRisk();this.say(explain(e),true);
     }
+  }
+  ergUnconfirmed(r){
+    // A silent start remains armed for Stop and recovery. Never infer success,
+    // retry the command or issue Stop on the strength of a missing reply.
+    if(r.ergWaiting)return;
+    r.ergWaiting=true;
+    const reason=!r.written?'Bluetooth has not acknowledged the Erg write.':
+      !this.link.caps.ack&&!this.link.caps.pollModes?'No Erg reply channel is available.':
+      'No fresh Erg confirmation within 3 seconds.';
+    this.log.record('event',r.written?'erg_reply_timeout':'erg_write_timeout',reason+' No Stop sent.',sessionState(this));
+    this.say('Start unconfirmed. No Stop sent. The trainer may be active.',true);
   }
   activate(r){
     if(!r.written||this.phase!=='starting'||this.run!==r||(!r.ack&&r.settings.mode==='erg'))return;
@@ -1804,6 +1826,7 @@ class Rig {
     const l=this.link;
     if(!l?.device.gatt.connected)return this.detach('Bluetooth disconnected.',true);
     if(l.diagError)return this.stop(l.diagError,'trainer_fault','trainer');
+    if(r.settings.mode==='erg')r.ergWaiting=false;
     this.phase='active';r.begun=now();l.watchAt=now();l.misses=0;
     l.filter=new MonitorFilter();l.repAt=-Infinity;
     if(r.tracker)r.tracker.baseline(this.live);
@@ -1876,26 +1899,27 @@ class Rig {
     if(r){
       if(document.hidden)return this.stop('Page hidden.','page_hidden','browser');
       if(this.phase==='starting'&&r.sent&&r.settings.mode==='erg'&&t-r.sentAt>=ERG_REPLY_MS)
-        return this.stop(r.written?'Erg command sent. No confirmation within 3 seconds.':'Start timed out.',
-          r.written?'erg_timeout':'start_timeout');
+        this.ergUnconfirmed(r);
       if(this.phase==='active'){
         if(r.settings.mode==='erg'&&t-r.begun>=r.settings.minutes*60000)return this.stop('Time reached.','time_reached');
         if(!l.polled&&t-l.watchAt>=MONITOR_TIMEOUT)this.miss(l);
       }
     }
-    if(l.pending||this.phase==='stopping'||(this.phase==='starting'&&!r?.written))return;
-    if(this.phase==='starting'&&r?.before&&t-r.modeAt>=300){
-      r.modeAt=t;return this.poll(l,'modes');
-    }
-    // Interleave cable data with overdue diagnostics and rep fallback reads.
-    // Even a slow secondary read must leave room for a monitor reading.
+    if(l.pending||this.phase==='stopping'||(this.phase==='starting'&&!r?.written&&!r?.ergWaiting))return;
+    // Interleave cable data with overdue diagnostics and rep or mode reads.
+    // After the initial Erg window, a slow reply channel gets no priority.
     const sampleDue=l.polled&&t-l.sampleAt>=(r?30:220);
     const diagDue=l.ch.diag?.properties.read?(l.checkAt??l.diagAt)+500:Infinity;
+    const modeDue=this.phase==='starting'&&r?.before?r.modeAt+300:Infinity;
     const repDue=isSet(r?.settings.mode)&&l.pollReps?l.repAt+(l.repNotify?700:230):Infinity;
-    if(sampleDue&&(l.lastRead!=='sample'||Math.min(diagDue,repDue)>t)){
+    if(modeDue<=t&&!r.ergWaiting){
+      r.modeAt=t;this.poll(l,'modes');
+    }else if(sampleDue&&(l.lastRead!=='sample'||Math.min(diagDue,repDue,modeDue)>t)){
       l.sampleAt=t;this.poll(l,'sample');
-    }else if(diagDue<=t&&diagDue<=repDue){
+    }else if(diagDue<=t&&diagDue<=Math.min(repDue,modeDue)){
       l.checkAt=t;this.poll(l,'diag');
+    }else if(modeDue<=t){
+      r.modeAt=t;this.poll(l,'modes');
     }else if(repDue<=t){
       l.repAt=t;this.poll(l,'reps');
     }
@@ -1942,9 +1966,9 @@ function causeText(d){
       if(t.lastMode?.result===2)return 'Trainer reply 2. The Vitruvian app would try transferring the module again. Liftline sent no program and requested Stop.';
       if(t.lastMode?.result===4)return 'Trainer reply 4. The Vitruvian app would recheck access. Liftline requested Stop.';
       return t.text;
-    case 'erg_timeout':
+    case 'erg_timeout': // Historical logs from versions that stopped on timeout.
       if(d.channels?.modeRead===false&&d.channels?.modeNotify===false)
-        return 'Bluetooth accepted the write. No mode reply channel was available, so Liftline requested Stop after 3 seconds. The trainer’s response is unknown.';
+        return 'No mode reply channel was available. That version of Liftline requested Stop after 3 seconds.';
       if(d.ergModule?.issue)return d.ergModule.issue+'. No fresh Erg confirmation arrived within 3 seconds.';
       return 'The Erg write succeeded, but no fresh confirmation came from module 53 within 3 seconds.';
     default:return t.text;
@@ -2096,7 +2120,7 @@ function bindLogs(){
 const customDefaults={load:4,customReps:8,customChange:0};
 const tuneGroups=[...new Set(fields.map(f=>f.group))];
 const tuneInput=key=>$('cp_'+key);
-let customTop=false,priorSpeed=null,editorState='',problemTarget=null;
+let customTop=false,priorQuickLoad=null,editorState='',problemTarget=null;
 function readCustom(){
   const params=Object.fromEntries(fields.map(f=>[f.key,tuneInput(f.key).valueAsNumber]));
   const load=$('load').valueAsNumber;
@@ -2109,7 +2133,7 @@ function restoreTuning(group){
   if(rig.engaged)return;
   const base=baseParams($('profile').value,$('load').valueAsNumber,maxKg());
   if(!group||group==='force')$('autoForce').checked=true;
-  if(!group||group==='ramps')priorSpeed=null;
+  if(!group||group==='ramps')priorQuickLoad=null;
   for(const f of fields){
     if(!group||f.group===group)tuneInput(f.key).value=String(base[f.key]);
   }
@@ -2176,8 +2200,8 @@ function renderCustom(s,cap,hasLimit){
   $('quickBox').hidden=s.profile!=='old';
   const quick=quickEnabled(s);
   $('quickLoad').setAttribute('aria-pressed',String(quick));
-  setText('quickHint',quick?'Upper loading speed set to 450 mm/s. Actual loading time is unverified.':
-    'Use the TUT Beast upper loading speed of 450 mm/s. Old School starts at 75 and tops out at 600 mm/s.');
+  setText('quickHint',quick?'Lift load ramp is 100 and the upper speed threshold is 450 mm/s. Turn off to restore both settings.':
+    'Sets the lift load ramp to 100 and the upper speed threshold to 450 mm/s.');
   const problem=customIssue(s,cap);
   const changes=changedFields(s,cap);
   const keys=new Set(changes.map(f=>f.key));
@@ -2224,7 +2248,7 @@ function bindCustom(){
   for(const f of fields){
     const control=tuneInput(f.key);
     control.addEventListener('input',()=>{
-      if(f.key==='liftUpMax')priorSpeed=null;
+      if(Object.hasOwn(quickLoadValues,f.key))priorQuickLoad=null;
       edit();
     });
     control.addEventListener('focus',()=>control.select());
@@ -2232,12 +2256,11 @@ function bindCustom(){
   }
   $('quickLoad').addEventListener('click',()=>{
     if(rig.engaged||rig.atRisk||$('profile').value!=='old')return;
-    const control=tuneInput('liftUpMax');
-    if(quickEnabled(readCustom())){
-      control.value=priorSpeed??String(presets.old.ramps[4]);priorSpeed=null;
-    }else{
-      priorSpeed=control.value;control.value=String(presets.beast.ramps[4]);
-    }
+    const s=readCustom(),enabled=quickEnabled(s);
+    const keys=Object.keys(quickLoadValues);
+    const next=enabled?(priorQuickLoad??baseParams('old',s.load,maxKg())):quickLoadValues;
+    priorQuickLoad=enabled?null:Object.fromEntries(keys.map(key=>[key,tuneInput(key).value]));
+    for(const key of keys)tuneInput(key).value=String(next[key]);
     edit();
   });
   for(const id of ['customTop','customBottom'])$(id).addEventListener('click',()=>{
@@ -2524,9 +2547,9 @@ function edit(){
   render();
 }
 function ergStatus(c){
-  if(!c.ack&&!c.pollModes)return 'No channel for confirmation. Liftline will send Erg once and request a stop after 3 seconds.';
-  if(!hasRevision(c))return 'No module version reported. Liftline will send version 0, which the trainer may reject.';
-  return 'Liftline sends Erg once. The trainer must confirm within 3 seconds.';
+  if(!c.ack&&!c.pollModes)return 'No reply channel. Erg will stay unconfirmed until you tap Stop row.';
+  const version=hasRevision(c)?'':'No version reported. Liftline will send version 0. ';
+  return version+'Liftline sends Erg once. If there’s no reply, the timer stays paused. Tap Stop row to end the wait.';
 }
 function describeSettings(s){
   if(s.mode==='custom')return customRows(s);
@@ -2675,7 +2698,10 @@ function render(){
     else if(phase==='uncertain'||rig.atRisk){stage='Check trainer';icon='stopIcon';label='Retry stop';hint='Verify the load directly on the machine.';warn=true}
     else if(r){
       icon='stopIcon';label=reg?'Stop set':'Stop row';
-      if(phase==='starting'){stage=reg?'Starting':'Awaiting reply';hint=reg?'Stop at any time.':'Wait for “Rowing” before pulling.'}
+      if(phase==='starting'&&r.ergWaiting){
+        stage='Unconfirmed';warn=true;
+        hint='Wait for “Rowing” before pulling. Tap Stop row to end the wait.';
+      }else if(phase==='starting'){stage=reg?'Starting':'Awaiting reply';hint=reg?'Stop at any time.':'Wait for “Rowing” before pulling.'}
       else if(reg){
         stage=r.rom<goal?'Calibrating':tracker.pending?'Rep pending':'In progress';
         hint=(r.rom<goal?'Calibration '+r.rom+' / '+goal+' · ':'')+
@@ -2730,7 +2756,7 @@ function render(){
   setText('repValue',reg?(isCal?r.rom:count+Number(pending)):s.drag);
   setText('repMax','/ '+(reg?(isCal?goal:within(s.reps,1,s.mode==='custom'?253:200)?s.reps:'–'):10));
   const left=reg||last?elapsed:Math.max(0,s.minutes*60-elapsed);
-  setText('timeLabel',reg||last?'Elapsed':r?'Remaining':'Duration');
+  setText('timeLabel',reg||last?'Elapsed':r?.begun!=null?'Remaining':'Duration');
   setText('timeValue',Number.isFinite(left)&&left>=0&&left<=6000?timer(left):'–:––');
   const pct=reg?(isCal?r.rom/goal:count/s.reps):elapsed/(s.minutes*60);
   $('progress').style.width=(Number.isFinite(pct)?clamp(pct*100,0,100):0)+'%';
